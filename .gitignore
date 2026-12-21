@@ -46,3 +46,6 @@ data/raw/
 
 # Downloaded Kaggle output (analyse it outside the repo; final logs go in a release)
 guardedge_results*.zip
+
+# Phase 3 cluster outputs (released with results, not committed)
+phase3/out/
