@@ -136,7 +136,7 @@ class LLMBackend:
         self.client = openai.OpenAI(
             api_key=self.config.llm_api_key,
             base_url=self.config.llm_base_url,
-            timeout=120.0,
+            timeout=self.config.llm_timeout_s,
             max_retries=0,  # retries are handled here so they can be logged
         )
 

@@ -119,6 +119,10 @@ class SystemConfig(BaseModel):
         default_factory=lambda: int(os.getenv("LLM_MAX_TOKENS", "0")),
         description="max_tokens per reply (0 = do not send; let the server decide).",
     )
+    llm_timeout_s: float = Field(
+        default_factory=lambda: float(os.getenv("LLM_TIMEOUT", "120")),
+        description="Seconds to wait for one reply before retrying.",
+    )
     llm_cache: bool = Field(
         default_factory=lambda: _env_bool("LLM_CACHE", True),
         description="Reuse stored replies for identical requests (same model, prompt, seed, occurrence).",
