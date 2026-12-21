@@ -29,8 +29,17 @@ The rework follows [`docs/REWORK_PLAN.md`](docs/REWORK_PLAN.md). Current state (
   of the rules is kept only so unit tests can run without the binary; a test checks that both agree.
   Install OPA from https://www.openpolicyagent.org/docs/latest/#running-opa and put it on `PATH` (or set
   `OPA_PATH`).
-- **Known limitations that are still true:** the "Alibaba" scenarios are synthetic; the cluster is a Python
-  emulator; the attack suite was written by us. Phases 2–4 of the plan address these.
+- **Phase 2 (real data):** the trace scenarios are now built from the Alibaba cluster-trace-v2018
+  ([`data/alibaba_v2018.py`](data/alibaba_v2018.py), [`data/generate_datasets.py`](data/generate_datasets.py)).
+  Each requested pod is a real container (id recorded) and the background load on every node is made of real
+  container request shapes, scaled to our node sizes. Node fill levels, request texts, policy-violation flags
+  and the memory-pressure taint are ours; each scenario lists them under `"synthetic"`. Every request states
+  CPU, memory and namespace, so the LLM systems get the same information as kube-scheduler. New baseline:
+  kube-scheduler with MostAllocated (bin-packing) scoring. New metric: optimal placement (placed on the
+  bin-packing choice). Smoke tests use the 30 dev scenarios (`--dev`); the 100 test scenarios are for the
+  final run only. The 2-node toy-simulator rows were removed (the scenarios name nodes it does not have).
+- **Known limitations that are still true:** the cluster is a Python emulator; the attack suite was written by
+  us. Phases 3–4 of the plan address these.
 
 There are **no valid results yet**. [`results/RESULTS_STATUS.md`](results/RESULTS_STATUS.md) always states how the
 current results were produced.
@@ -125,8 +134,8 @@ experiments will measure.
  │  • worker-1 (8C / 16384MiB) — High-throughput worker                                   │
  │  • worker-2 (4C / 8192MiB)  — General purpose worker                                   │
  │  • worker-3 (4C / 8192MiB)  — Memory/cache worker                                      │
- │  • 100 synthetic test scenarios (trace-style; not real Alibaba data yet)               │
- │  • Baselines: Native Kube-Scheduler (Least-Requested) & Static HPA                     │
+ │  • 100 test + 30 dev scenarios built from Alibaba cluster-trace-v2018 container data   │
+ │  • Baselines: kube-scheduler (LeastAllocated and MostAllocated scoring)                │
  └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -192,7 +201,7 @@ served by Ollama. Replies are cached in `cache/llm/`, so an interrupted run resu
 src/          config, state, agents, orchestrator, llm (backend), prompts (prompts + output schemas),
               mock_llm (tests only), emulator (k8s_env), opa_engine (calls the real OPA), sanitizer
 src/policies/ k8s_safety.rego
-data/         dataset generator and generated scenario files (synthetic)
+data/         Alibaba v2018 shape extraction, scenario generator, generated scenario files
 experiments/  run_all_experiments.py (E1–E6)
 notebooks/    kaggle_run.ipynb (full run on a Kaggle GPU with Ollama)
 results/      generated tables, per-scenario records, RESULTS_STATUS.md

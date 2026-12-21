@@ -11,7 +11,7 @@ Code first (Phases 0–5, Naveed leads), then the paper (Phase 6, Mubariz leads)
 |---|---|---|---|---|
 | 0 | Dec 21–22 | Remove every fake number | No hardcoded results left; repo cleaned up | **Done** |
 | 1 | Dec 23–27 | Make the LLM actually decide | Real model runs end to end and every call is logged | **Done** (code); full run pending on Kaggle |
-| 2 | Dec 28–30 | Real Alibaba data | Test scenarios built from the real trace | To do |
+| 2 | Dec 28–30 | Real Alibaba data | Test scenarios built from the real trace | **Done** (Dec 22) |
 | 3 | Dec 30–Jan 4 | kind cluster + real OPA | Plans run on a real cluster, checked by the `opa` binary | OPA done (Dec 22); kind to do |
 | 4 | Jan 2–6 | Attack suite we did not write | Sanitizer compared with a plain regex baseline on a public dataset | To do |
 | 5 | Jan 6–9 | Final experiments, freeze results | One command reproduces every table; tag `v1.0-revised` | To do |
@@ -45,10 +45,21 @@ Code first (Phases 0–5, Naveed leads), then the paper (Phase 6, Mubariz leads)
 - [ ] Check the AgentEdge paper for its loop cap and setup (currently assumed 10). (Mubariz)
 - [ ] Decide whether a loop-cap stop on an infeasible task should count as a deadlock.
 
-## Phase 2: Real data
-- Sample Alibaba clusterdata v2018 (container and batch task tables); script the conversion; document sampling.
-- Policy-violation scenarios stay synthetic (the trace has no securityContext fields) and are labelled so.
-- Fixed dev/test split; the test set is used only in Phase 5.
+## Phase 2: Real data (done)
+- [x] Extract real container request shapes from Alibaba v2018 `container_meta` (71,476 containers, 34 shapes;
+      `data/alibaba_v2018.py`, checksum of the download recorded). Batch task tables not used.
+- [x] Each pod is a real container (id recorded); node background load is made of real shapes. Scaling: share of
+      a 96-core Alibaba machine mapped to our 8-core / 16 GiB node.
+- [x] Synthetic parts listed per scenario (`"synthetic"`): node fill levels, request text, policy flags,
+      memory-pressure taint, "infeasible by construction" (every 5th contention scenario).
+- [x] Every request states CPU, memory and namespace (test checks it matches `pod_request`).
+- [x] Ground truth: feasible nodes, LeastAllocated and MostAllocated choices; optimal = MostAllocated (the
+      objective in the planner prompt). New baseline E1c: kube-scheduler MostAllocated. New metric: optimal placement.
+- [x] Removed the 2-node toy-simulator system and the "w/o Gap 1" ablation (scenario node names do not exist there).
+- [x] Fixed dev/test split (different seeds); `--dev` for smoke tests; dev runs go to `results_dev/` and are never final.
+- [ ] Decide what to do with H1a (">= 15% bin-packing efficiency gain"): the efficiency formula barely changes with
+      the placement (mock: 41.37% spread vs 41.34% packing), so no system can meet it. Report it as written
+      (not supported) and add optimal placement as the measured packing metric? (Naveed + Mubariz)
 
 ## Phase 3: Real cluster and OPA
 - kind: 1 control-plane + 3 workers on Docker Desktop; set kubelet reserved resources for realistic node sizes.

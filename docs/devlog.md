@@ -314,3 +314,24 @@ The full run needs several thousand calls: too many for the Gemini free tier (50
 heavy for our laptop. We will run an open model (default qwen2.5:7b-instruct) with Ollama on a free
 Kaggle GPU and name the exact model in the paper.
 
+---
+
+## Entry #9: 2026-12-22 — Real OPA and rework Phase 2: scenarios from the Alibaba trace
+
+### Real OPA
+Policy checks now come from the Open Policy Agent binary (v1.23.3) running `src/policies/k8s_safety.rego`,
+rewritten in Rego v1 syntax and aligned with the rules the code applied. Live runs refuse to start without it.
+A test checks that OPA and the Python copy (kept for unit tests only) agree on 1,536 plans. Kaggle smoke
+test (seed 42, 5 scenarios): 34 tests passed, `policy_engine: OPA (Version: 1.23.3)`, 0 invalid replies.
+
+### Phase 2: data
+- Problems found in the Kaggle smoke test: half of the test requests did not state CPU and/or memory while
+  kube-scheduler was given the exact `pod_request` (unfair); the toy simulator rows used node names it does not
+  have; the dataset's "optimal" node was the least-allocated node (kube-scheduler's own choice), while the
+  planner prompt asks for tight packing.
+- New scenarios from Alibaba cluster-trace-v2018 `container_meta` (see `data/alibaba_v2018.py`): the pod is a
+  real container, the background load real container shapes. What is ours is listed in each scenario.
+- Test set: 77 feasible, 8 infeasible (5 by construction), 15 policy violations. Dev set: 23 / 1 / 6.
+- New baseline (kube-scheduler MostAllocated) and metric (optimal placement). `--dev` for smoke tests.
+- Open question: H1a cannot be met by any placement with the current efficiency formula (see REWORK_PLAN).
+

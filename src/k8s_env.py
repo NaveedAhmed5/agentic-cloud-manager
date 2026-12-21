@@ -177,13 +177,17 @@ class K8sMultiNodeEmulator:
             ),
         }
 
-        # Apply initial allocations (e.g. from Alibaba trace scenario)
+        # Apply the scenario's starting state: background pods (or plain allocation totals) and taints
         if initial_state:
             for node_name, alloc in initial_state.items():
                 if node_name in self.nodes:
                     node = self.nodes[node_name]
                     node.cpu_allocated = min(node.cpu_capacity, alloc.get("cpu_alloc", 0.0))
                     node.mem_allocated = min(node.mem_capacity, alloc.get("mem_alloc", 0.0))
+                    for i, p in enumerate(alloc.get("pods", [])):
+                        node.pods[p.get("name", f"bg-{node_name}-{i}")] = {
+                            "cpu_req": p["cpu_req"], "mem_req": p["mem_req"], "background": True}
+                    node.taints.extend(dict(t) for t in alloc.get("taints", []))
 
     def list_nodes(self) -> list[dict[str, Any]]:
         """Return structured node representations."""
@@ -306,6 +310,7 @@ class K8sMultiNodeEmulator:
                     "schedulable": node.is_ready and not any(
                         t.get("effect") == "NoSchedule" for t in node.taints
                     ),
+                    "taints": [t.get("key", "") for t in node.taints if t.get("effect") == "NoSchedule"],
                 }
                 for name, node in self.nodes.items()
             },
@@ -478,6 +483,26 @@ class KubeSchedulerBaseline:
         # Sort descending by score; break ties deterministically by node name
         feasible_nodes.sort(key=lambda item: (-item[0], item[1]))
         return feasible_nodes[0][1]
+
+    @staticmethod
+    def schedule_most_allocated(pod_spec: dict[str, Any], nodes: list[NodeState]) -> Optional[str]:
+        """kube-scheduler with the NodeResourcesFit MostAllocated scoring strategy (bin packing):
+        among nodes that pass the taint and capacity filters, pick the one whose CPU and memory
+        will be most fully requested after placement."""
+        cpu_req = pod_spec.get("cpu_req", 0.1)
+        mem_req = pod_spec.get("mem_req", 128.0)
+        tolerations = pod_spec.get("tolerations", [])
+        scored: list[tuple[float, str]] = []
+        for node in nodes:
+            if not node.tolerates_taints(tolerations) or not node.can_fit(cpu_req, mem_req):
+                continue
+            score = ((node.cpu_allocated + cpu_req) / node.cpu_capacity
+                     + (node.mem_allocated + mem_req) / node.mem_capacity) / 2.0
+            scored.append((score, node.name))
+        if not scored:
+            return None
+        scored.sort(key=lambda item: (-item[0], item[1]))
+        return scored[0][1]
 
 
 class StaticHPABaseline:

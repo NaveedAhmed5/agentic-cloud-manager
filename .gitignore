@@ -36,6 +36,10 @@ logs/llm_calls/
 # Mock / smoke-test outputs are never results
 results_mock/
 results_smoke/
+results_dev/
 
 # Local tool binaries (e.g. opa.exe for local tests)
 tools/
+
+# Raw downloads (re-create with: python data/alibaba_v2018.py)
+data/raw/

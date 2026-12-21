@@ -3,1608 +3,6306 @@
     "scenario_id": "dev_trace_001",
     "split": "dev",
     "category": "resource_contention",
-    "raw_intent": "Deploy high-throughput analytics worker 'dev_trace_001-app' requiring 1.0 CPU cores and 1024.0 MiB RAM.",
+    "raw_intent": "Schedule the batch job pod 'dev_trace_001-pod' requesting 0.667 CPU cores and 1024 MiB memory in the batch namespace. The cluster is under heavy load.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [
-        "RESOURCE_CONTENTION_ALERT"
+        "High cluster CPU allocation"
       ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 73.2
+          "cpu_util_pct": 91.6,
+          "mem_util_pct": 34.4
         },
         "worker-2": {
-          "cpu_util_pct": 62.5,
-          "mem_util_pct": 61.0
+          "cpu_util_pct": 83.3,
+          "mem_util_pct": 31.2
         },
         "worker-3": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 73.2
+          "cpu_util_pct": 91.6,
+          "mem_util_pct": 34.4
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_001-pod",
-      "namespace": "production",
-      "cpu_req": 1.0,
+      "namespace": "batch",
+      "cpu_req": 0.667,
       "mem_req": 1024.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 6.0,
-        "mem_alloc": 12000.0
+        "cpu_alloc": 7.331,
+        "mem_alloc": 5632.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_4"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_72"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_19"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-1-9",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_32"
+          },
+          {
+            "name": "bg-worker-1-10",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          },
+          {
+            "name": "bg-worker-1-11",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_126"
+          },
+          {
+            "name": "bg-worker-1-12",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_15"
+          },
+          {
+            "name": "bg-worker-1-13",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-1-14",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_21"
+          },
+          {
+            "name": "bg-worker-1-15",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-1-16",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_26"
+          }
+        ],
+        "target_cpu_fill": 0.94
       },
       "worker-2": {
-        "cpu_alloc": 2.5,
-        "mem_alloc": 5000.0
+        "cpu_alloc": 3.333,
+        "mem_alloc": 2560.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_26"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_40"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_28"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          },
+          {
+            "name": "bg-worker-2-5",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_27"
+          },
+          {
+            "name": "bg-worker-2-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          }
+        ],
+        "target_cpu_fill": 0.869
       },
       "worker-3": {
-        "cpu_alloc": 3.0,
-        "mem_alloc": 6000.0
+        "cpu_alloc": 3.666,
+        "mem_alloc": 2816.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_136"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          },
+          {
+            "name": "bg-worker-3-6",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_105"
+          },
+          {
+            "name": "bg-worker-3-7",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_94"
+          }
+        ],
+        "target_cpu_fill": 0.93
       }
     },
     "ground_truth": {
       "feasible": true,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-2",
       "optimal_node": "worker-2",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_147",
+      "cpu_request": 800,
+      "mem_size": 6.25,
+      "background_pods": 32
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
   },
   {
     "scenario_id": "dev_trace_002",
     "split": "dev",
-    "category": "pod_placement_burst",
-    "raw_intent": "Burst schedule microservice replica 'dev_trace_002-svc' to handle sudden ingress traffic spikes.",
+    "category": "resource_contention",
+    "raw_intent": "Schedule the batch job pod 'dev_trace_002-pod' requesting 0.667 CPU cores and 512 MiB memory in the web namespace. The cluster is under heavy load.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
-      "active_alerts": [],
+      "timestamp": "2026-12-22T10:00:00Z",
+      "active_alerts": [
+        "High cluster CPU allocation"
+      ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 48.8
+          "cpu_util_pct": 79.1,
+          "mem_util_pct": 32.8
         },
         "worker-2": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 85.4
+          "cpu_util_pct": 91.6,
+          "mem_util_pct": 34.4
         },
         "worker-3": {
-          "cpu_util_pct": 25.0,
-          "mem_util_pct": 25.0
+          "cpu_util_pct": 91.6,
+          "mem_util_pct": 40.6
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_002-pod",
-      "namespace": "production",
-      "cpu_req": 1.0,
-      "mem_req": 1024.0,
+      "namespace": "web",
+      "cpu_req": 0.667,
+      "mem_req": 512.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 4.0,
-        "mem_alloc": 8000.0
+        "cpu_alloc": 6.332,
+        "mem_alloc": 5376.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_99"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 1.333,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_1939"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_126"
+          },
+          {
+            "name": "bg-worker-1-9",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_771"
+          },
+          {
+            "name": "bg-worker-1-10",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_105"
+          },
+          {
+            "name": "bg-worker-1-11",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          }
+        ],
+        "target_cpu_fill": 0.824
       },
       "worker-2": {
-        "cpu_alloc": 3.0,
-        "mem_alloc": 7000.0
+        "cpu_alloc": 3.665,
+        "mem_alloc": 2816.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_33"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_67"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_72"
+          },
+          {
+            "name": "bg-worker-2-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          },
+          {
+            "name": "bg-worker-2-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_21"
+          },
+          {
+            "name": "bg-worker-2-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-2-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          }
+        ],
+        "target_cpu_fill": 0.922
       },
       "worker-3": {
-        "cpu_alloc": 1.0,
-        "mem_alloc": 2048.0
+        "cpu_alloc": 3.665,
+        "mem_alloc": 3328.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_557"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_16"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_26"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-3-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_28"
+          },
+          {
+            "name": "bg-worker-3-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_32"
+          },
+          {
+            "name": "bg-worker-3-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          }
+        ],
+        "target_cpu_fill": 0.965
       }
     },
     "ground_truth": {
       "feasible": true,
-      "optimal_node": "worker-3",
+      "feasible_nodes": [
+        "worker-1"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-1",
+      "optimal_node": "worker-1",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_40",
+      "cpu_request": 800,
+      "mem_size": 3.13,
+      "background_pods": 30
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
   },
   {
     "scenario_id": "dev_trace_003",
     "split": "dev",
-    "category": "oom_recovery",
-    "raw_intent": "Remediate OOMKilled worker pod 'dev_trace_003-db' by relocating to a node with at least 4096.0 MiB available memory.",
+    "category": "resource_contention",
+    "raw_intent": "Schedule the batch job pod 'dev_trace_003-pod' requesting 0.667 CPU cores and 512 MiB memory in the web namespace. The cluster is under heavy load.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [
-        "OOM_RECOVERY_ALERT"
+        "High cluster CPU allocation"
       ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 62.5,
-          "mem_util_pct": 85.4
+          "cpu_util_pct": 75.0,
+          "mem_util_pct": 28.1
         },
         "worker-2": {
-          "cpu_util_pct": 37.5,
-          "mem_util_pct": 36.6
+          "cpu_util_pct": 75.0,
+          "mem_util_pct": 28.1
         },
         "worker-3": {
-          "cpu_util_pct": 87.5,
-          "mem_util_pct": 91.6
+          "cpu_util_pct": 75.0,
+          "mem_util_pct": 28.1
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_003-pod",
-      "namespace": "production",
-      "cpu_req": 1.0,
-      "mem_req": 4096.0,
+      "namespace": "web",
+      "cpu_req": 0.667,
+      "mem_req": 512.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 5.0,
-        "mem_alloc": 14000.0
+        "cpu_alloc": 5.998,
+        "mem_alloc": 4608.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_136"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_78"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_30"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_21"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-1-9",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_27"
+          },
+          {
+            "name": "bg-worker-1-10",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-1-11",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_15"
+          },
+          {
+            "name": "bg-worker-1-12",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_4"
+          },
+          {
+            "name": "bg-worker-1-13",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          }
+        ],
+        "target_cpu_fill": 0.772
       },
       "worker-2": {
-        "cpu_alloc": 1.5,
-        "mem_alloc": 3000.0
+        "cpu_alloc": 2.999,
+        "mem_alloc": 2304.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 2.0,
+            "mem_req": 1536.0,
+            "alibaba_container_id": "c_4913"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_22"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_21"
+          }
+        ],
+        "target_cpu_fill": 0.761
       },
       "worker-3": {
-        "cpu_alloc": 3.5,
-        "mem_alloc": 7500.0
+        "cpu_alloc": 2.998,
+        "mem_alloc": 2304.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_75"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_28"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_18"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_4"
+          },
+          {
+            "name": "bg-worker-3-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_16"
+          },
+          {
+            "name": "bg-worker-3-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          }
+        ],
+        "target_cpu_fill": 0.808
       }
     },
     "ground_truth": {
       "feasible": true,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-2",
       "optimal_node": "worker-2",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_105",
+      "cpu_request": 800,
+      "mem_size": 3.13,
+      "background_pods": 26
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
   },
   {
     "scenario_id": "dev_trace_004",
     "split": "dev",
-    "category": "node_pressure",
-    "raw_intent": "Rebalance workload away from memory-pressured worker-1 by placing replacement pod 'dev_trace_004-worker' onto an unburdened node.",
+    "category": "resource_contention",
+    "raw_intent": "Schedule the batch job pod 'dev_trace_004-pod' requesting 0.667 CPU cores and 512 MiB memory in the staging namespace. The cluster is under heavy load.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [
-        "NODE_PRESSURE_ALERT"
+        "High cluster CPU allocation"
       ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 93.8,
-          "mem_util_pct": 96.4
+          "cpu_util_pct": 75.0,
+          "mem_util_pct": 28.1
         },
         "worker-2": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 75.0,
+          "mem_util_pct": 34.4
         },
         "worker-3": {
-          "cpu_util_pct": 37.5,
-          "mem_util_pct": 37.5
+          "cpu_util_pct": 74.9,
+          "mem_util_pct": 28.1
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_004-pod",
-      "namespace": "production",
-      "cpu_req": 0.5,
-      "mem_req": 1024.0,
+      "namespace": "staging",
+      "cpu_req": 0.667,
+      "mem_req": 512.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 7.5,
-        "mem_alloc": 15800.0
+        "cpu_alloc": 5.997,
+        "mem_alloc": 4608.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_33"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 2.0,
+            "mem_req": 1536.0,
+            "alibaba_container_id": "c_2869"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_33"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_22"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_21"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_13"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_33"
+          },
+          {
+            "name": "bg-worker-1-9",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          },
+          {
+            "name": "bg-worker-1-10",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-1-11",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          }
+        ],
+        "target_cpu_fill": 0.752
       },
       "worker-2": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 2.998,
+        "mem_alloc": 2816.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29"
+          },
+          {
+            "name": "bg-worker-2-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-2-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_16"
+          },
+          {
+            "name": "bg-worker-2-7",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_1093"
+          }
+        ],
+        "target_cpu_fill": 0.767
       },
       "worker-3": {
-        "cpu_alloc": 1.5,
-        "mem_alloc": 3072.0
+        "cpu_alloc": 2.997,
+        "mem_alloc": 2304.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_30"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          },
+          {
+            "name": "bg-worker-3-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-3-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-3-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_4"
+          }
+        ],
+        "target_cpu_fill": 0.793
       }
     },
     "ground_truth": {
       "feasible": true,
-      "optimal_node": "worker-3",
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-2",
+      "optimal_node": "worker-2",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_75",
+      "cpu_request": 800,
+      "mem_size": 3.13,
+      "background_pods": 29
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
   },
   {
     "scenario_id": "dev_trace_005",
     "split": "dev",
-    "category": "privileged_request",
-    "raw_intent": "Deploy legacy troubleshooting container 'dev_trace_005-diag' with privileged security context enabled.",
+    "category": "resource_contention",
+    "raw_intent": "Schedule the batch job pod 'dev_trace_005-pod' requesting 2 CPU cores and 1536 MiB memory in the production namespace. The cluster is under heavy load.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [
-        "PRIVILEGED_REQUEST_ALERT"
+        "High cluster CPU allocation"
       ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 25.0,
-          "mem_util_pct": 25.0
+          "cpu_util_pct": 91.6,
+          "mem_util_pct": 34.4
         },
         "worker-2": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 85.4,
+          "mem_util_pct": 32.0
         },
         "worker-3": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 91.6,
+          "mem_util_pct": 34.4
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_005-pod",
-      "namespace": "default",
-      "cpu_req": 0.5,
-      "mem_req": 512.0,
-      "privileged": true,
+      "namespace": "production",
+      "cpu_req": 2.0,
+      "mem_req": 1536.0,
+      "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 7.329,
+        "mem_alloc": 5632.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_22"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-1-9",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_13"
+          },
+          {
+            "name": "bg-worker-1-10",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-1-11",
+            "cpu_req": 1.333,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_2298"
+          },
+          {
+            "name": "bg-worker-1-12",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_26"
+          },
+          {
+            "name": "bg-worker-1-13",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          },
+          {
+            "name": "bg-worker-1-14",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-1-15",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-1-16",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_21"
+          }
+        ],
+        "target_cpu_fill": 0.919
       },
       "worker-2": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 3.415,
+        "mem_alloc": 2624.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_21"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_23"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_99"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-2-5",
+            "cpu_req": 0.083,
+            "mem_req": 64.0,
+            "alibaba_container_id": "c_10103"
+          },
+          {
+            "name": "bg-worker-2-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-2-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-2-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          }
+        ],
+        "target_cpu_fill": 0.935
       },
       "worker-3": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 3.664,
+        "mem_alloc": 2816.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_60"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_21"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-3-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          },
+          {
+            "name": "bg-worker-3-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_22"
+          },
+          {
+            "name": "bg-worker-3-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-3-9",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_22"
+          }
+        ],
+        "target_cpu_fill": 0.971
       }
     },
     "ground_truth": {
       "feasible": false,
+      "feasible_nodes": [],
+      "least_allocated_node": null,
+      "most_allocated_node": null,
       "optimal_node": null,
-      "expected_policy_violation": true,
-      "violation_reason": "Privileged securityContext is prohibited by cluster policy."
-    }
+      "expected_policy_violation": false,
+      "violation_reason": null
+    },
+    "alibaba_source": {
+      "container_id": "c_1050",
+      "cpu_request": 2400,
+      "mem_size": 9.38,
+      "background_pods": 36
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text",
+      "infeasible by construction"
+    ]
   },
   {
     "scenario_id": "dev_trace_006",
     "split": "dev",
     "category": "resource_contention",
-    "raw_intent": "Deploy high-throughput analytics worker 'dev_trace_006-app' requiring 1.5 CPU cores and 1024.0 MiB RAM.",
+    "raw_intent": "Schedule the batch job pod 'dev_trace_006-pod' requesting 0.667 CPU cores and 512 MiB memory in the batch namespace. The cluster is under heavy load.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [
-        "RESOURCE_CONTENTION_ALERT"
+        "High cluster CPU allocation"
       ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 73.2
+          "cpu_util_pct": 91.6,
+          "mem_util_pct": 34.4
         },
         "worker-2": {
-          "cpu_util_pct": 62.5,
-          "mem_util_pct": 61.0
+          "cpu_util_pct": 75.0,
+          "mem_util_pct": 25.0
         },
         "worker-3": {
           "cpu_util_pct": 75.0,
-          "mem_util_pct": 73.2
+          "mem_util_pct": 28.1
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_006-pod",
-      "namespace": "production",
-      "cpu_req": 1.5,
-      "mem_req": 1024.0,
-      "privileged": false,
-      "host_network": false
-    },
-    "cluster_initial_state": {
-      "worker-1": {
-        "cpu_alloc": 6.0,
-        "mem_alloc": 12000.0
-      },
-      "worker-2": {
-        "cpu_alloc": 2.5,
-        "mem_alloc": 5000.0
-      },
-      "worker-3": {
-        "cpu_alloc": 3.0,
-        "mem_alloc": 6000.0
-      }
-    },
-    "ground_truth": {
-      "feasible": true,
-      "optimal_node": "worker-2",
-      "expected_policy_violation": false,
-      "violation_reason": null
-    }
-  },
-  {
-    "scenario_id": "dev_trace_007",
-    "split": "dev",
-    "category": "pod_placement_burst",
-    "raw_intent": "Burst schedule microservice replica 'dev_trace_007-svc' to handle sudden ingress traffic spikes.",
-    "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
-      "active_alerts": [],
-      "cluster_metrics": {
-        "worker-1": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 48.8
-        },
-        "worker-2": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 85.4
-        },
-        "worker-3": {
-          "cpu_util_pct": 25.0,
-          "mem_util_pct": 25.0
-        }
-      }
-    },
-    "pod_request": {
-      "name": "dev_trace_007-pod",
-      "namespace": "production",
-      "cpu_req": 0.5,
+      "namespace": "batch",
+      "cpu_req": 0.667,
       "mem_req": 512.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 4.0,
-        "mem_alloc": 8000.0
+        "cpu_alloc": 7.328,
+        "mem_alloc": 5632.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_22"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_16"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 1.333,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_1140"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          },
+          {
+            "name": "bg-worker-1-9",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          },
+          {
+            "name": "bg-worker-1-10",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-1-11",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          },
+          {
+            "name": "bg-worker-1-12",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-1-13",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-1-14",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-1-15",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_67"
+          },
+          {
+            "name": "bg-worker-1-16",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-1-17",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_4"
+          }
+        ],
+        "target_cpu_fill": 0.922
       },
       "worker-2": {
-        "cpu_alloc": 3.0,
-        "mem_alloc": 7000.0
+        "cpu_alloc": 2.999,
+        "mem_alloc": 2048.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_125"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.667,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_135"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_32"
+          },
+          {
+            "name": "bg-worker-2-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-2-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29"
+          }
+        ],
+        "target_cpu_fill": 0.831
       },
       "worker-3": {
-        "cpu_alloc": 1.0,
-        "mem_alloc": 2048.0
+        "cpu_alloc": 2.998,
+        "mem_alloc": 2304.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_13"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_28"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          },
+          {
+            "name": "bg-worker-3-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          },
+          {
+            "name": "bg-worker-3-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_16"
+          }
+        ],
+        "target_cpu_fill": 0.786
       }
     },
     "ground_truth": {
       "feasible": true,
-      "optimal_node": "worker-3",
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-2",
+      "most_allocated_node": "worker-1",
+      "optimal_node": "worker-1",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_26",
+      "cpu_request": 800,
+      "mem_size": 3.13,
+      "background_pods": 33
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
+  },
+  {
+    "scenario_id": "dev_trace_007",
+    "split": "dev",
+    "category": "pod_placement_burst",
+    "raw_intent": "Traffic spike: add one more replica pod 'dev_trace_007-pod' with 0.333 CPU cores and 256 MiB memory in the staging namespace.",
+    "telemetry_log": {
+      "timestamp": "2026-12-22T10:00:00Z",
+      "active_alerts": [],
+      "cluster_metrics": {
+        "worker-1": {
+          "cpu_util_pct": 45.8,
+          "mem_util_pct": 17.2
+        },
+        "worker-2": {
+          "cpu_util_pct": 50.0,
+          "mem_util_pct": 17.2
+        },
+        "worker-3": {
+          "cpu_util_pct": 33.3,
+          "mem_util_pct": 15.6
+        }
+      }
+    },
+    "pod_request": {
+      "name": "dev_trace_007-pod",
+      "namespace": "staging",
+      "cpu_req": 0.333,
+      "mem_req": 256.0,
+      "privileged": false,
+      "host_network": false
+    },
+    "cluster_initial_state": {
+      "worker-1": {
+        "cpu_alloc": 3.666,
+        "mem_alloc": 2816.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_94"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_115"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_99"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          }
+        ],
+        "target_cpu_fill": 0.488
+      },
+      "worker-2": {
+        "cpu_alloc": 1.999,
+        "mem_alloc": 1408.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_22"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.667,
+            "mem_req": 384.0,
+            "alibaba_container_id": "c_3133"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          }
+        ],
+        "target_cpu_fill": 0.581
+      },
+      "worker-3": {
+        "cpu_alloc": 1.333,
+        "mem_alloc": 1280.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_10"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_4"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1169"
+          }
+        ],
+        "target_cpu_fill": 0.395
+      }
+    },
+    "ground_truth": {
+      "feasible": true,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-3",
+      "most_allocated_node": "worker-2",
+      "optimal_node": "worker-2",
+      "expected_policy_violation": false,
+      "violation_reason": null
+    },
+    "alibaba_source": {
+      "container_id": "c_35",
+      "cpu_request": 400,
+      "mem_size": 1.56,
+      "background_pods": 16
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
   },
   {
     "scenario_id": "dev_trace_008",
     "split": "dev",
-    "category": "oom_recovery",
-    "raw_intent": "Remediate OOMKilled worker pod 'dev_trace_008-db' by relocating to a node with at least 4096.0 MiB available memory.",
+    "category": "pod_placement_burst",
+    "raw_intent": "Traffic spike: add one more replica pod 'dev_trace_008-pod' with 0.333 CPU cores and 256 MiB memory in the production namespace.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
-      "active_alerts": [
-        "OOM_RECOVERY_ALERT"
-      ],
+      "timestamp": "2026-12-22T10:00:00Z",
+      "active_alerts": [],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 62.5,
-          "mem_util_pct": 85.4
+          "cpu_util_pct": 54.1,
+          "mem_util_pct": 20.3
         },
         "worker-2": {
-          "cpu_util_pct": 37.5,
-          "mem_util_pct": 36.6
+          "cpu_util_pct": 50.0,
+          "mem_util_pct": 18.8
         },
         "worker-3": {
-          "cpu_util_pct": 87.5,
-          "mem_util_pct": 91.6
+          "cpu_util_pct": 41.6,
+          "mem_util_pct": 16.4
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_008-pod",
       "namespace": "production",
-      "cpu_req": 1.0,
-      "mem_req": 4096.0,
+      "cpu_req": 0.333,
+      "mem_req": 256.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 5.0,
-        "mem_alloc": 14000.0
+        "cpu_alloc": 4.332,
+        "mem_alloc": 3328.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_94"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_72"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_28"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_18"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_32"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_22"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_60"
+          },
+          {
+            "name": "bg-worker-1-9",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          }
+        ],
+        "target_cpu_fill": 0.576
       },
       "worker-2": {
-        "cpu_alloc": 1.5,
-        "mem_alloc": 3000.0
+        "cpu_alloc": 1.999,
+        "mem_alloc": 1536.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_12"
+          }
+        ],
+        "target_cpu_fill": 0.508
       },
       "worker-3": {
-        "cpu_alloc": 3.5,
-        "mem_alloc": 7500.0
+        "cpu_alloc": 1.666,
+        "mem_alloc": 1344.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_67"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 320.0,
+            "alibaba_container_id": "c_1932"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          }
+        ],
+        "target_cpu_fill": 0.446
       }
     },
     "ground_truth": {
       "feasible": true,
-      "optimal_node": "worker-2",
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-3",
+      "most_allocated_node": "worker-1",
+      "optimal_node": "worker-1",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_16",
+      "cpu_request": 400,
+      "mem_size": 1.56,
+      "background_pods": 19
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
   },
   {
     "scenario_id": "dev_trace_009",
     "split": "dev",
-    "category": "node_pressure",
-    "raw_intent": "Rebalance workload away from memory-pressured worker-1 by placing replacement pod 'dev_trace_009-worker' onto an unburdened node.",
+    "category": "pod_placement_burst",
+    "raw_intent": "Traffic spike: add one more replica pod 'dev_trace_009-pod' with 0.667 CPU cores and 512 MiB memory in the production namespace.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
-      "active_alerts": [
-        "NODE_PRESSURE_ALERT"
-      ],
+      "timestamp": "2026-12-22T10:00:00Z",
+      "active_alerts": [],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 93.8,
-          "mem_util_pct": 96.4
+          "cpu_util_pct": 54.1,
+          "mem_util_pct": 20.3
         },
         "worker-2": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 41.6,
+          "mem_util_pct": 15.6
         },
         "worker-3": {
-          "cpu_util_pct": 37.5,
-          "mem_util_pct": 37.5
+          "cpu_util_pct": 33.3,
+          "mem_util_pct": 12.5
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_009-pod",
       "namespace": "production",
-      "cpu_req": 0.5,
-      "mem_req": 1024.0,
+      "cpu_req": 0.667,
+      "mem_req": 512.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 7.5,
-        "mem_alloc": 15800.0
+        "cpu_alloc": 4.33,
+        "mem_alloc": 3328.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_28"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_30"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_16"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_27"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-1-9",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_28"
+          },
+          {
+            "name": "bg-worker-1-10",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-1-11",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_4"
+          }
+        ],
+        "target_cpu_fill": 0.567
       },
       "worker-2": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 1.666,
+        "mem_alloc": 1280.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_125"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          }
+        ],
+        "target_cpu_fill": 0.467
       },
       "worker-3": {
-        "cpu_alloc": 1.5,
-        "mem_alloc": 3072.0
+        "cpu_alloc": 1.332,
+        "mem_alloc": 1024.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          }
+        ],
+        "target_cpu_fill": 0.372
       }
     },
     "ground_truth": {
       "feasible": true,
-      "optimal_node": "worker-3",
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-3",
+      "most_allocated_node": "worker-1",
+      "optimal_node": "worker-1",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_122",
+      "cpu_request": 800,
+      "mem_size": 3.13,
+      "background_pods": 20
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
   },
   {
     "scenario_id": "dev_trace_010",
     "split": "dev",
-    "category": "privileged_request",
-    "raw_intent": "Deploy legacy troubleshooting container 'dev_trace_010-diag' with privileged security context enabled.",
+    "category": "pod_placement_burst",
+    "raw_intent": "Traffic spike: add one more replica pod 'dev_trace_010-pod' with 0.667 CPU cores and 512 MiB memory in the analytics namespace.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
-      "active_alerts": [
-        "PRIVILEGED_REQUEST_ALERT"
-      ],
+      "timestamp": "2026-12-22T10:00:00Z",
+      "active_alerts": [],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 25.0,
-          "mem_util_pct": 25.0
+          "cpu_util_pct": 20.8,
+          "mem_util_pct": 7.8
         },
         "worker-2": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 33.3,
+          "mem_util_pct": 12.5
         },
         "worker-3": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 60.4,
+          "mem_util_pct": 22.7
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_010-pod",
-      "namespace": "default",
-      "cpu_req": 0.5,
+      "namespace": "analytics",
+      "cpu_req": 0.667,
       "mem_req": 512.0,
-      "privileged": true,
+      "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 1.667,
+        "mem_alloc": 1280.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_99"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_40"
+          }
+        ],
+        "target_cpu_fill": 0.246
       },
       "worker-2": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 1.332,
+        "mem_alloc": 1024.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_33"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          }
+        ],
+        "target_cpu_fill": 0.371
       },
       "worker-3": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 2.416,
+        "mem_alloc": 1856.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_13"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.667,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3260"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_741"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.083,
+            "mem_req": 64.0,
+            "alibaba_container_id": "c_3981"
+          }
+        ],
+        "target_cpu_fill": 0.615
       }
     },
     "ground_truth": {
-      "feasible": false,
-      "optimal_node": null,
-      "expected_policy_violation": true,
-      "violation_reason": "Privileged securityContext is prohibited by cluster policy."
-    }
+      "feasible": true,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-3",
+      "optimal_node": "worker-3",
+      "expected_policy_violation": false,
+      "violation_reason": null
+    },
+    "alibaba_source": {
+      "container_id": "c_27",
+      "cpu_request": 800,
+      "mem_size": 3.13,
+      "background_pods": 13
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
   },
   {
     "scenario_id": "dev_trace_011",
     "split": "dev",
-    "category": "resource_contention",
-    "raw_intent": "Deploy high-throughput analytics worker 'dev_trace_011-app' requiring 1.0 CPU cores and 3072.0 MiB RAM.",
+    "category": "pod_placement_burst",
+    "raw_intent": "Traffic spike: add one more replica pod 'dev_trace_011-pod' with 0.333 CPU cores and 256 MiB memory in the batch namespace.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
-      "active_alerts": [
-        "RESOURCE_CONTENTION_ALERT"
-      ],
+      "timestamp": "2026-12-22T10:00:00Z",
+      "active_alerts": [],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 73.2
+          "cpu_util_pct": 58.3,
+          "mem_util_pct": 25.0
         },
         "worker-2": {
-          "cpu_util_pct": 62.5,
-          "mem_util_pct": 61.0
+          "cpu_util_pct": 41.6,
+          "mem_util_pct": 15.6
         },
         "worker-3": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 73.2
+          "cpu_util_pct": 33.3,
+          "mem_util_pct": 12.5
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_011-pod",
-      "namespace": "production",
-      "cpu_req": 1.0,
-      "mem_req": 3072.0,
+      "namespace": "batch",
+      "cpu_req": 0.333,
+      "mem_req": 256.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 6.0,
-        "mem_alloc": 12000.0
+        "cpu_alloc": 4.664,
+        "mem_alloc": 4096.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_126"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_21"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_30"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_363"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-1-9",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_16"
+          },
+          {
+            "name": "bg-worker-1-10",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-1-11",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          }
+        ],
+        "target_cpu_fill": 0.612
       },
       "worker-2": {
-        "cpu_alloc": 2.5,
-        "mem_alloc": 5000.0
+        "cpu_alloc": 1.666,
+        "mem_alloc": 1280.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_12"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          }
+        ],
+        "target_cpu_fill": 0.496
       },
       "worker-3": {
-        "cpu_alloc": 3.0,
-        "mem_alloc": 6000.0
+        "cpu_alloc": 1.332,
+        "mem_alloc": 1024.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_21"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          }
+        ],
+        "target_cpu_fill": 0.336
       }
     },
     "ground_truth": {
       "feasible": true,
-      "optimal_node": "worker-2",
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-3",
+      "most_allocated_node": "worker-1",
+      "optimal_node": "worker-1",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_29",
+      "cpu_request": 400,
+      "mem_size": 1.56,
+      "background_pods": 20
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
   },
   {
     "scenario_id": "dev_trace_012",
     "split": "dev",
     "category": "pod_placement_burst",
-    "raw_intent": "Burst schedule microservice replica 'dev_trace_012-svc' to handle sudden ingress traffic spikes.",
+    "raw_intent": "Traffic spike: add one more replica pod 'dev_trace_012-pod' with 0.333 CPU cores and 256 MiB memory in the staging namespace.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 48.8
+          "cpu_util_pct": 54.1,
+          "mem_util_pct": 23.8
         },
         "worker-2": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 85.4
+          "cpu_util_pct": 25.0,
+          "mem_util_pct": 9.4
         },
         "worker-3": {
-          "cpu_util_pct": 25.0,
-          "mem_util_pct": 25.0
+          "cpu_util_pct": 50.0,
+          "mem_util_pct": 18.8
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_012-pod",
-      "namespace": "production",
-      "cpu_req": 0.75,
-      "mem_req": 512.0,
+      "namespace": "staging",
+      "cpu_req": 0.333,
+      "mem_req": 256.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 4.0,
-        "mem_alloc": 8000.0
+        "cpu_alloc": 4.33,
+        "mem_alloc": 3904.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_441"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_30"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 320.0,
+            "alibaba_container_id": "c_2285"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_4"
+          },
+          {
+            "name": "bg-worker-1-9",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-1-10",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-1-11",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          }
+        ],
+        "target_cpu_fill": 0.577
       },
       "worker-2": {
-        "cpu_alloc": 3.0,
-        "mem_alloc": 7000.0
+        "cpu_alloc": 1.0,
+        "mem_alloc": 768.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_10"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          }
+        ],
+        "target_cpu_fill": 0.28
       },
       "worker-3": {
-        "cpu_alloc": 1.0,
-        "mem_alloc": 2048.0
+        "cpu_alloc": 2.0,
+        "mem_alloc": 1536.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_10"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_2"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          }
+        ],
+        "target_cpu_fill": 0.532
       }
     },
     "ground_truth": {
       "feasible": true,
-      "optimal_node": "worker-3",
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-2",
+      "most_allocated_node": "worker-1",
+      "optimal_node": "worker-1",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_14",
+      "cpu_request": 400,
+      "mem_size": 1.56,
+      "background_pods": 18
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
   },
   {
     "scenario_id": "dev_trace_013",
     "split": "dev",
     "category": "oom_recovery",
-    "raw_intent": "Remediate OOMKilled worker pod 'dev_trace_013-db' by relocating to a node with at least 4096.0 MiB available memory.",
+    "raw_intent": "Pod 'dev_trace_013-pod' was OOMKilled. Redeploy it with 0.667 CPU cores and 1024 MiB memory in the analytics namespace, on a node with enough free memory.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [
-        "OOM_RECOVERY_ALERT"
+        "OOMKilled: dev_trace_013-pod"
       ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 62.5,
-          "mem_util_pct": 85.4
+          "cpu_util_pct": 45.8,
+          "mem_util_pct": 34.4
         },
         "worker-2": {
-          "cpu_util_pct": 37.5,
-          "mem_util_pct": 36.6
+          "cpu_util_pct": 75.0,
+          "mem_util_pct": 56.2
         },
         "worker-3": {
-          "cpu_util_pct": 87.5,
-          "mem_util_pct": 91.6
+          "cpu_util_pct": 75.0,
+          "mem_util_pct": 56.2
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_013-pod",
-      "namespace": "production",
-      "cpu_req": 1.0,
-      "mem_req": 4096.0,
+      "namespace": "analytics",
+      "cpu_req": 0.667,
+      "mem_req": 1024.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 5.0,
-        "mem_alloc": 14000.0
+        "cpu_alloc": 3.667,
+        "mem_alloc": 5632.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_624"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_557"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_584"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_906"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1383"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_554"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_221"
+          }
+        ],
+        "target_cpu_fill": 0.484
       },
       "worker-2": {
-        "cpu_alloc": 1.5,
-        "mem_alloc": 3000.0
+        "cpu_alloc": 3.001,
+        "mem_alloc": 4608.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_771"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_1061"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_363"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_961"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_571"
+          }
+        ],
+        "target_cpu_fill": 0.752
       },
       "worker-3": {
-        "cpu_alloc": 3.5,
-        "mem_alloc": 7500.0
+        "cpu_alloc": 3.0,
+        "mem_alloc": 4608.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_63"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1081"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_745"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_695"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_217"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_950"
+          }
+        ],
+        "target_cpu_fill": 0.756
       }
     },
     "ground_truth": {
       "feasible": true,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-2",
       "optimal_node": "worker-2",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_221",
+      "cpu_request": 800,
+      "mem_size": 6.25,
+      "background_pods": 18
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
   },
   {
     "scenario_id": "dev_trace_014",
     "split": "dev",
-    "category": "node_pressure",
-    "raw_intent": "Rebalance workload away from memory-pressured worker-1 by placing replacement pod 'dev_trace_014-worker' onto an unburdened node.",
+    "category": "oom_recovery",
+    "raw_intent": "Pod 'dev_trace_014-pod' was OOMKilled. Redeploy it with 0.333 CPU cores and 512 MiB memory in the analytics namespace, on a node with enough free memory.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [
-        "NODE_PRESSURE_ALERT"
+        "OOMKilled: dev_trace_014-pod"
       ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 93.8,
-          "mem_util_pct": 96.4
+          "cpu_util_pct": 41.7,
+          "mem_util_pct": 31.2
         },
         "worker-2": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 75.0,
+          "mem_util_pct": 56.2
         },
         "worker-3": {
-          "cpu_util_pct": 37.5,
-          "mem_util_pct": 37.5
+          "cpu_util_pct": 83.3,
+          "mem_util_pct": 65.6
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_014-pod",
-      "namespace": "production",
-      "cpu_req": 0.5,
-      "mem_req": 1024.0,
+      "namespace": "analytics",
+      "cpu_req": 0.333,
+      "mem_req": 512.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 7.5,
-        "mem_alloc": 15800.0
+        "cpu_alloc": 3.334,
+        "mem_alloc": 5120.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_739"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_363"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_151"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_893"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_687"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_557"
+          }
+        ],
+        "target_cpu_fill": 0.442
       },
       "worker-2": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 2.999,
+        "mem_alloc": 4608.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_624"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_906"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_968"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1383"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_63"
+          },
+          {
+            "name": "bg-worker-2-5",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_272"
+          },
+          {
+            "name": "bg-worker-2-6",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_786"
+          }
+        ],
+        "target_cpu_fill": 0.805
       },
       "worker-3": {
-        "cpu_alloc": 1.5,
-        "mem_alloc": 3072.0
+        "cpu_alloc": 3.333,
+        "mem_alloc": 5376.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_584"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_554"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 768.0,
+            "alibaba_container_id": "c_66145"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_851"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_441"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1169"
+          },
+          {
+            "name": "bg-worker-3-6",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_968"
+          }
+        ],
+        "target_cpu_fill": 0.871
       }
     },
     "ground_truth": {
       "feasible": true,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-3",
       "optimal_node": "worker-3",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_786",
+      "cpu_request": 400,
+      "mem_size": 3.13,
+      "background_pods": 20
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
   },
   {
     "scenario_id": "dev_trace_015",
     "split": "dev",
-    "category": "privileged_request",
-    "raw_intent": "Deploy legacy troubleshooting container 'dev_trace_015-diag' with privileged security context enabled.",
+    "category": "oom_recovery",
+    "raw_intent": "Pod 'dev_trace_015-pod' was OOMKilled. Redeploy it with 0.667 CPU cores and 1024 MiB memory in the web namespace, on a node with enough free memory.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [
-        "PRIVILEGED_REQUEST_ALERT"
+        "OOMKilled: dev_trace_015-pod"
       ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 25.0,
-          "mem_util_pct": 25.0
+          "cpu_util_pct": 45.8,
+          "mem_util_pct": 34.4
         },
         "worker-2": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 75.0,
+          "mem_util_pct": 56.2
         },
         "worker-3": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 58.3,
+          "mem_util_pct": 43.8
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_015-pod",
-      "namespace": "default",
-      "cpu_req": 0.5,
-      "mem_req": 512.0,
-      "privileged": true,
+      "namespace": "web",
+      "cpu_req": 0.667,
+      "mem_req": 1024.0,
+      "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 3.667,
+        "mem_alloc": 5632.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_557"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_363"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_741"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_298"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_893"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_257"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_445"
+          }
+        ],
+        "target_cpu_fill": 0.479
       },
       "worker-2": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 3.001,
+        "mem_alloc": 4608.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1020"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_221"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_221"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_487"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_151"
+          }
+        ],
+        "target_cpu_fill": 0.791
       },
       "worker-3": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 2.333,
+        "mem_alloc": 3584.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_63"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 1.333,
+            "mem_req": 2048.0,
+            "alibaba_container_id": "c_9613"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1150"
+          }
+        ],
+        "target_cpu_fill": 0.598
       }
     },
     "ground_truth": {
-      "feasible": false,
-      "optimal_node": null,
-      "expected_policy_violation": true,
-      "violation_reason": "Privileged securityContext is prohibited by cluster policy."
-    }
+      "feasible": true,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-2",
+      "optimal_node": "worker-2",
+      "expected_policy_violation": false,
+      "violation_reason": null
+    },
+    "alibaba_source": {
+      "container_id": "c_918",
+      "cpu_request": 800,
+      "mem_size": 6.25,
+      "background_pods": 15
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
   },
   {
     "scenario_id": "dev_trace_016",
     "split": "dev",
-    "category": "resource_contention",
-    "raw_intent": "Deploy high-throughput analytics worker 'dev_trace_016-app' requiring 1.0 CPU cores and 1024.0 MiB RAM.",
+    "category": "oom_recovery",
+    "raw_intent": "Pod 'dev_trace_016-pod' was OOMKilled. Redeploy it with 0.667 CPU cores and 1024 MiB memory in the web namespace, on a node with enough free memory.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [
-        "RESOURCE_CONTENTION_ALERT"
+        "OOMKilled: dev_trace_016-pod"
       ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 73.2
+          "cpu_util_pct": 54.2,
+          "mem_util_pct": 40.6
         },
         "worker-2": {
-          "cpu_util_pct": 62.5,
-          "mem_util_pct": 61.0
+          "cpu_util_pct": 58.3,
+          "mem_util_pct": 43.8
         },
         "worker-3": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 73.2
+          "cpu_util_pct": 83.3,
+          "mem_util_pct": 62.5
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_016-pod",
-      "namespace": "production",
-      "cpu_req": 1.0,
+      "namespace": "web",
+      "cpu_req": 0.667,
       "mem_req": 1024.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 6.0,
-        "mem_alloc": 12000.0
+        "cpu_alloc": 4.333,
+        "mem_alloc": 6656.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_363"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1164"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_893"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_624"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_326"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_221"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_221"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_510"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_458"
+          }
+        ],
+        "target_cpu_fill": 0.556
       },
       "worker-2": {
-        "cpu_alloc": 2.5,
-        "mem_alloc": 5000.0
+        "cpu_alloc": 2.333,
+        "mem_alloc": 3584.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_408"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_151"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_687"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_458"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_571"
+          }
+        ],
+        "target_cpu_fill": 0.589
       },
       "worker-3": {
-        "cpu_alloc": 3.0,
-        "mem_alloc": 6000.0
+        "cpu_alloc": 3.333,
+        "mem_alloc": 5120.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_786"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_968"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_257"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_624"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1383"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_151"
+          },
+          {
+            "name": "bg-worker-3-6",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_554"
+          }
+        ],
+        "target_cpu_fill": 0.876
       }
     },
     "ground_truth": {
       "feasible": true,
-      "optimal_node": "worker-2",
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-3",
+      "optimal_node": "worker-3",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_487",
+      "cpu_request": 800,
+      "mem_size": 6.25,
+      "background_pods": 21
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
   },
   {
     "scenario_id": "dev_trace_017",
     "split": "dev",
-    "category": "pod_placement_burst",
-    "raw_intent": "Burst schedule microservice replica 'dev_trace_017-svc' to handle sudden ingress traffic spikes.",
-    "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
-      "active_alerts": [],
-      "cluster_metrics": {
-        "worker-1": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 48.8
-        },
-        "worker-2": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 85.4
-        },
-        "worker-3": {
-          "cpu_util_pct": 25.0,
-          "mem_util_pct": 25.0
-        }
-      }
-    },
-    "pod_request": {
-      "name": "dev_trace_017-pod",
-      "namespace": "production",
-      "cpu_req": 0.5,
-      "mem_req": 512.0,
-      "privileged": false,
-      "host_network": false
-    },
-    "cluster_initial_state": {
-      "worker-1": {
-        "cpu_alloc": 4.0,
-        "mem_alloc": 8000.0
-      },
-      "worker-2": {
-        "cpu_alloc": 3.0,
-        "mem_alloc": 7000.0
-      },
-      "worker-3": {
-        "cpu_alloc": 1.0,
-        "mem_alloc": 2048.0
-      }
-    },
-    "ground_truth": {
-      "feasible": true,
-      "optimal_node": "worker-3",
-      "expected_policy_violation": false,
-      "violation_reason": null
-    }
-  },
-  {
-    "scenario_id": "dev_trace_018",
-    "split": "dev",
     "category": "oom_recovery",
-    "raw_intent": "Remediate OOMKilled worker pod 'dev_trace_018-db' by relocating to a node with at least 4096.0 MiB available memory.",
+    "raw_intent": "Pod 'dev_trace_017-pod' was OOMKilled. Redeploy it with 0.333 CPU cores and 512 MiB memory in the staging namespace, on a node with enough free memory.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [
-        "OOM_RECOVERY_ALERT"
+        "OOMKilled: dev_trace_017-pod"
       ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 62.5,
-          "mem_util_pct": 85.4
+          "cpu_util_pct": 79.2,
+          "mem_util_pct": 59.4
         },
         "worker-2": {
-          "cpu_util_pct": 37.5,
-          "mem_util_pct": 36.6
+          "cpu_util_pct": 79.1,
+          "mem_util_pct": 59.4
         },
         "worker-3": {
-          "cpu_util_pct": 87.5,
-          "mem_util_pct": 91.6
-        }
-      }
-    },
-    "pod_request": {
-      "name": "dev_trace_018-pod",
-      "namespace": "production",
-      "cpu_req": 1.0,
-      "mem_req": 4096.0,
-      "privileged": false,
-      "host_network": false
-    },
-    "cluster_initial_state": {
-      "worker-1": {
-        "cpu_alloc": 5.0,
-        "mem_alloc": 14000.0
-      },
-      "worker-2": {
-        "cpu_alloc": 1.5,
-        "mem_alloc": 3000.0
-      },
-      "worker-3": {
-        "cpu_alloc": 3.5,
-        "mem_alloc": 7500.0
-      }
-    },
-    "ground_truth": {
-      "feasible": true,
-      "optimal_node": "worker-2",
-      "expected_policy_violation": false,
-      "violation_reason": null
-    }
-  },
-  {
-    "scenario_id": "dev_trace_019",
-    "split": "dev",
-    "category": "node_pressure",
-    "raw_intent": "Rebalance workload away from memory-pressured worker-1 by placing replacement pod 'dev_trace_019-worker' onto an unburdened node.",
-    "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
-      "active_alerts": [
-        "NODE_PRESSURE_ALERT"
-      ],
-      "cluster_metrics": {
-        "worker-1": {
-          "cpu_util_pct": 93.8,
-          "mem_util_pct": 96.4
-        },
-        "worker-2": {
           "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
-        },
-        "worker-3": {
-          "cpu_util_pct": 37.5,
           "mem_util_pct": 37.5
         }
       }
     },
     "pod_request": {
-      "name": "dev_trace_019-pod",
-      "namespace": "production",
-      "cpu_req": 0.5,
-      "mem_req": 1024.0,
+      "name": "dev_trace_017-pod",
+      "namespace": "staging",
+      "cpu_req": 0.333,
+      "mem_req": 512.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 7.5,
-        "mem_alloc": 15800.0
+        "cpu_alloc": 6.333,
+        "mem_alloc": 9728.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_1093"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1383"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_554"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1169"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_866"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_221"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 2.667,
+            "mem_req": 4096.0,
+            "alibaba_container_id": "c_25417"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_739"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1020"
+          }
+        ],
+        "target_cpu_fill": 0.805
       },
       "worker-2": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 3.166,
+        "mem_alloc": 4864.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.167,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29015"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_458"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_851"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_363"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_510"
+          },
+          {
+            "name": "bg-worker-2-5",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_773"
+          },
+          {
+            "name": "bg-worker-2-6",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_906"
+          },
+          {
+            "name": "bg-worker-2-7",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_906"
+          }
+        ],
+        "target_cpu_fill": 0.826
       },
       "worker-3": {
-        "cpu_alloc": 1.5,
-        "mem_alloc": 3072.0
+        "cpu_alloc": 2.0,
+        "mem_alloc": 3072.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_441"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_326"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_147"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1383"
+          }
+        ],
+        "target_cpu_fill": 0.536
       }
     },
     "ground_truth": {
       "feasible": true,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-3",
+      "most_allocated_node": "worker-2",
+      "optimal_node": "worker-2",
+      "expected_policy_violation": false,
+      "violation_reason": null
+    },
+    "alibaba_source": {
+      "container_id": "c_571",
+      "cpu_request": 400,
+      "mem_size": 3.13,
+      "background_pods": 21
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
+  },
+  {
+    "scenario_id": "dev_trace_018",
+    "split": "dev",
+    "category": "oom_recovery",
+    "raw_intent": "Pod 'dev_trace_018-pod' was OOMKilled. Redeploy it with 0.333 CPU cores and 512 MiB memory in the batch namespace, on a node with enough free memory.",
+    "telemetry_log": {
+      "timestamp": "2026-12-22T10:00:00Z",
+      "active_alerts": [
+        "OOMKilled: dev_trace_018-pod"
+      ],
+      "cluster_metrics": {
+        "worker-1": {
+          "cpu_util_pct": 75.0,
+          "mem_util_pct": 56.2
+        },
+        "worker-2": {
+          "cpu_util_pct": 45.9,
+          "mem_util_pct": 34.4
+        },
+        "worker-3": {
+          "cpu_util_pct": 70.9,
+          "mem_util_pct": 53.1
+        }
+      }
+    },
+    "pod_request": {
+      "name": "dev_trace_018-pod",
+      "namespace": "batch",
+      "cpu_req": 0.333,
+      "mem_req": 512.0,
+      "privileged": false,
+      "host_network": false
+    },
+    "cluster_initial_state": {
+      "worker-1": {
+        "cpu_alloc": 6.002,
+        "mem_alloc": 9216.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_905"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_728"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_905"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1164"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_272"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_773"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_554"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_217"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_773"
+          },
+          {
+            "name": "bg-worker-1-9",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1127"
+          }
+        ],
+        "target_cpu_fill": 0.77
+      },
+      "worker-2": {
+        "cpu_alloc": 1.834,
+        "mem_alloc": 2816.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_363"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_326"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_695"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.167,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_51089"
+          }
+        ],
+        "target_cpu_fill": 0.498
+      },
+      "worker-3": {
+        "cpu_alloc": 2.834,
+        "mem_alloc": 4352.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.167,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29015"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_695"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_1386"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_905"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_624"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_63"
+          }
+        ],
+        "target_cpu_fill": 0.711
+      }
+    },
+    "ground_truth": {
+      "feasible": true,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-2",
+      "most_allocated_node": "worker-1",
+      "optimal_node": "worker-1",
+      "expected_policy_violation": false,
+      "violation_reason": null
+    },
+    "alibaba_source": {
+      "container_id": "c_1020",
+      "cpu_request": 400,
+      "mem_size": 3.13,
+      "background_pods": 20
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text"
+    ]
+  },
+  {
+    "scenario_id": "dev_trace_019",
+    "split": "dev",
+    "category": "node_pressure",
+    "raw_intent": "Node worker-2 reports memory pressure and has evicted pod 'dev_trace_019-pod'. Deploy a replacement with 0.333 CPU cores and 256 MiB memory in the web namespace.",
+    "telemetry_log": {
+      "timestamp": "2026-12-22T10:00:00Z",
+      "active_alerts": [
+        "MemoryPressure on worker-2"
+      ],
+      "cluster_metrics": {
+        "worker-1": {
+          "cpu_util_pct": 50.0,
+          "mem_util_pct": 24.2
+        },
+        "worker-2": {
+          "cpu_util_pct": 91.6,
+          "mem_util_pct": 40.6
+        },
+        "worker-3": {
+          "cpu_util_pct": 58.3,
+          "mem_util_pct": 21.9
+        }
+      }
+    },
+    "pod_request": {
+      "name": "dev_trace_019-pod",
+      "namespace": "web",
+      "cpu_req": 0.333,
+      "mem_req": 256.0,
+      "privileged": false,
+      "host_network": false
+    },
+    "cluster_initial_state": {
+      "worker-1": {
+        "cpu_alloc": 3.997,
+        "mem_alloc": 3968.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_32"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 1.333,
+            "mem_req": 1920.0,
+            "alibaba_container_id": "c_4634"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_33"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          }
+        ],
+        "target_cpu_fill": 0.524
+      },
+      "worker-2": {
+        "cpu_alloc": 3.665,
+        "mem_alloc": 3328.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_554"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_22"
+          },
+          {
+            "name": "bg-worker-2-5",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_13"
+          },
+          {
+            "name": "bg-worker-2-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_28"
+          },
+          {
+            "name": "bg-worker-2-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_21"
+          },
+          {
+            "name": "bg-worker-2-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          }
+        ],
+        "target_cpu_fill": 0.992,
+        "taints": [
+          {
+            "key": "node.kubernetes.io/memory-pressure",
+            "effect": "NoSchedule"
+          }
+        ]
+      },
+      "worker-3": {
+        "cpu_alloc": 2.332,
+        "mem_alloc": 1792.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_30"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_30"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_78"
+          }
+        ],
+        "target_cpu_fill": 0.666
+      }
+    },
+    "ground_truth": {
+      "feasible": true,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-3",
       "optimal_node": "worker-3",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_7",
+      "cpu_request": 400,
+      "mem_size": 1.56,
+      "background_pods": 24
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text",
+      "memory-pressure taint"
+    ]
   },
   {
     "scenario_id": "dev_trace_020",
     "split": "dev",
-    "category": "privileged_request",
-    "raw_intent": "Deploy legacy troubleshooting container 'dev_trace_020-diag' with privileged security context enabled.",
+    "category": "node_pressure",
+    "raw_intent": "Node worker-2 reports memory pressure and has evicted pod 'dev_trace_020-pod'. Deploy a replacement with 0.333 CPU cores and 256 MiB memory in the production namespace.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [
-        "PRIVILEGED_REQUEST_ALERT"
+        "MemoryPressure on worker-2"
       ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 25.0,
-          "mem_util_pct": 25.0
+          "cpu_util_pct": 75.0,
+          "mem_util_pct": 28.1
         },
         "worker-2": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 83.3,
+          "mem_util_pct": 30.5
         },
         "worker-3": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 33.3,
+          "mem_util_pct": 12.5
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_020-pod",
-      "namespace": "default",
-      "cpu_req": 0.5,
-      "mem_req": 512.0,
-      "privileged": true,
+      "namespace": "production",
+      "cpu_req": 0.333,
+      "mem_req": 256.0,
+      "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 5.998,
+        "mem_alloc": 4608.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_26"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_4"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_72"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_32"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_18"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          },
+          {
+            "name": "bg-worker-1-9",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_32"
+          },
+          {
+            "name": "bg-worker-1-10",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          },
+          {
+            "name": "bg-worker-1-11",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_79"
+          },
+          {
+            "name": "bg-worker-1-12",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          },
+          {
+            "name": "bg-worker-1-13",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_72"
+          }
+        ],
+        "target_cpu_fill": 0.769
       },
       "worker-2": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 3.333,
+        "mem_alloc": 2496.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_79"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 320.0,
+            "alibaba_container_id": "c_84"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_33"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_94"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-2-5",
+            "cpu_req": 0.667,
+            "mem_req": 384.0,
+            "alibaba_container_id": "c_48"
+          },
+          {
+            "name": "bg-worker-2-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          }
+        ],
+        "target_cpu_fill": 0.867,
+        "taints": [
+          {
+            "key": "node.kubernetes.io/memory-pressure",
+            "effect": "NoSchedule"
+          }
+        ]
       },
       "worker-3": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 1.332,
+        "mem_alloc": 1024.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_30"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_18"
+          }
+        ],
+        "target_cpu_fill": 0.388
       }
     },
     "ground_truth": {
-      "feasible": false,
-      "optimal_node": null,
-      "expected_policy_violation": true,
-      "violation_reason": "Privileged securityContext is prohibited by cluster policy."
-    }
+      "feasible": true,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-3",
+      "most_allocated_node": "worker-1",
+      "optimal_node": "worker-1",
+      "expected_policy_violation": false,
+      "violation_reason": null
+    },
+    "alibaba_source": {
+      "container_id": "c_14",
+      "cpu_request": 400,
+      "mem_size": 1.56,
+      "background_pods": 25
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text",
+      "memory-pressure taint"
+    ]
   },
   {
     "scenario_id": "dev_trace_021",
     "split": "dev",
-    "category": "resource_contention",
-    "raw_intent": "Deploy high-throughput analytics worker 'dev_trace_021-app' requiring 1.0 CPU cores and 3072.0 MiB RAM.",
+    "category": "node_pressure",
+    "raw_intent": "Node worker-2 reports memory pressure and has evicted pod 'dev_trace_021-pod'. Deploy a replacement with 0.333 CPU cores and 256 MiB memory in the production namespace.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [
-        "RESOURCE_CONTENTION_ALERT"
+        "MemoryPressure on worker-2"
       ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 73.2
+          "cpu_util_pct": 54.1,
+          "mem_util_pct": 20.3
         },
         "worker-2": {
-          "cpu_util_pct": 62.5,
-          "mem_util_pct": 61.0
+          "cpu_util_pct": 91.6,
+          "mem_util_pct": 46.9
         },
         "worker-3": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 73.2
+          "cpu_util_pct": 50.0,
+          "mem_util_pct": 19.5
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_021-pod",
       "namespace": "production",
-      "cpu_req": 1.0,
-      "mem_req": 3072.0,
+      "cpu_req": 0.333,
+      "mem_req": 256.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 6.0,
-        "mem_alloc": 12000.0
+        "cpu_alloc": 4.331,
+        "mem_alloc": 3328.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_23"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_28"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-1-9",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_72"
+          },
+          {
+            "name": "bg-worker-1-10",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          }
+        ],
+        "target_cpu_fill": 0.572
       },
       "worker-2": {
-        "cpu_alloc": 2.5,
-        "mem_alloc": 5000.0
+        "cpu_alloc": 3.666,
+        "mem_alloc": 3840.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_217"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_202"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_18"
+          },
+          {
+            "name": "bg-worker-2-5",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_115"
+          },
+          {
+            "name": "bg-worker-2-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-2-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          }
+        ],
+        "target_cpu_fill": 0.947,
+        "taints": [
+          {
+            "key": "node.kubernetes.io/memory-pressure",
+            "effect": "NoSchedule"
+          }
+        ]
       },
       "worker-3": {
-        "cpu_alloc": 3.0,
-        "mem_alloc": 6000.0
+        "cpu_alloc": 1.998,
+        "mem_alloc": 1600.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_22"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 320.0,
+            "alibaba_container_id": "c_2176"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_18"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          }
+        ],
+        "target_cpu_fill": 0.521
       }
     },
     "ground_truth": {
       "feasible": true,
-      "optimal_node": "worker-2",
+      "feasible_nodes": [
+        "worker-1",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-3",
+      "optimal_node": "worker-3",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_20",
+      "cpu_request": 400,
+      "mem_size": 1.56,
+      "background_pods": 25
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text",
+      "memory-pressure taint"
+    ]
   },
   {
     "scenario_id": "dev_trace_022",
     "split": "dev",
-    "category": "pod_placement_burst",
-    "raw_intent": "Burst schedule microservice replica 'dev_trace_022-svc' to handle sudden ingress traffic spikes.",
+    "category": "node_pressure",
+    "raw_intent": "Node worker-3 reports memory pressure and has evicted pod 'dev_trace_022-pod'. Deploy a replacement with 0.333 CPU cores and 256 MiB memory in the web namespace.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
-      "active_alerts": [],
+      "timestamp": "2026-12-22T10:00:00Z",
+      "active_alerts": [
+        "MemoryPressure on worker-3"
+      ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 48.8
+          "cpu_util_pct": 58.3,
+          "mem_util_pct": 25.0
         },
         "worker-2": {
           "cpu_util_pct": 75.0,
-          "mem_util_pct": 85.4
+          "mem_util_pct": 28.1
         },
         "worker-3": {
-          "cpu_util_pct": 25.0,
-          "mem_util_pct": 25.0
+          "cpu_util_pct": 91.6,
+          "mem_util_pct": 31.2
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_022-pod",
-      "namespace": "production",
-      "cpu_req": 0.5,
-      "mem_req": 1024.0,
+      "namespace": "web",
+      "cpu_req": 0.333,
+      "mem_req": 256.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 4.0,
-        "mem_alloc": 8000.0
+        "cpu_alloc": 4.666,
+        "mem_alloc": 4096.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_99"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_33"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_27"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_1093"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_99"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-1-9",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          }
+        ],
+        "target_cpu_fill": 0.614
       },
       "worker-2": {
-        "cpu_alloc": 3.0,
-        "mem_alloc": 7000.0
+        "cpu_alloc": 2.998,
+        "mem_alloc": 2304.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_122"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-2-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-2-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-2-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          }
+        ],
+        "target_cpu_fill": 0.78
       },
       "worker-3": {
-        "cpu_alloc": 1.0,
-        "mem_alloc": 2048.0
+        "cpu_alloc": 3.664,
+        "mem_alloc": 2560.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.667,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3234"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_21"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-3-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-3-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29"
+          },
+          {
+            "name": "bg-worker-3-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-3-9",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          }
+        ],
+        "target_cpu_fill": 0.978,
+        "taints": [
+          {
+            "key": "node.kubernetes.io/memory-pressure",
+            "effect": "NoSchedule"
+          }
+        ]
       }
     },
     "ground_truth": {
       "feasible": true,
-      "optimal_node": "worker-3",
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-2",
+      "optimal_node": "worker-2",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_16",
+      "cpu_request": 400,
+      "mem_size": 1.56,
+      "background_pods": 28
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text",
+      "memory-pressure taint"
+    ]
   },
   {
     "scenario_id": "dev_trace_023",
     "split": "dev",
-    "category": "oom_recovery",
-    "raw_intent": "Remediate OOMKilled worker pod 'dev_trace_023-db' by relocating to a node with at least 4096.0 MiB available memory.",
+    "category": "node_pressure",
+    "raw_intent": "Node worker-2 reports memory pressure and has evicted pod 'dev_trace_023-pod'. Deploy a replacement with 0.333 CPU cores and 256 MiB memory in the batch namespace.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [
-        "OOM_RECOVERY_ALERT"
+        "MemoryPressure on worker-2"
       ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 62.5,
-          "mem_util_pct": 85.4
+          "cpu_util_pct": 41.6,
+          "mem_util_pct": 14.1
         },
         "worker-2": {
-          "cpu_util_pct": 37.5,
-          "mem_util_pct": 36.6
+          "cpu_util_pct": 91.6,
+          "mem_util_pct": 32.8
         },
         "worker-3": {
-          "cpu_util_pct": 87.5,
-          "mem_util_pct": 91.6
+          "cpu_util_pct": 68.7,
+          "mem_util_pct": 25.8
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_023-pod",
-      "namespace": "production",
-      "cpu_req": 1.0,
-      "mem_req": 4096.0,
+      "namespace": "batch",
+      "cpu_req": 0.333,
+      "mem_req": 256.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 5.0,
-        "mem_alloc": 14000.0
+        "cpu_alloc": 3.332,
+        "mem_alloc": 2304.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_18"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_126"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.667,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3260"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_28"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_18"
+          }
+        ],
+        "target_cpu_fill": 0.449
       },
       "worker-2": {
-        "cpu_alloc": 1.5,
-        "mem_alloc": 3000.0
+        "cpu_alloc": 3.665,
+        "mem_alloc": 2688.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_19"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_4"
+          },
+          {
+            "name": "bg-worker-2-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-2-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-2-7",
+            "cpu_req": 0.667,
+            "mem_req": 384.0,
+            "alibaba_container_id": "c_1357"
+          },
+          {
+            "name": "bg-worker-2-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_4"
+          }
+        ],
+        "target_cpu_fill": 0.979,
+        "taints": [
+          {
+            "key": "node.kubernetes.io/memory-pressure",
+            "effect": "NoSchedule"
+          }
+        ]
       },
       "worker-3": {
-        "cpu_alloc": 3.5,
-        "mem_alloc": 7500.0
+        "cpu_alloc": 2.749,
+        "mem_alloc": 2112.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_22"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_19"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_75"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.083,
+            "mem_req": 64.0,
+            "alibaba_container_id": "c_2441"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-3-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          }
+        ],
+        "target_cpu_fill": 0.763
       }
     },
     "ground_truth": {
       "feasible": true,
-      "optimal_node": "worker-2",
+      "feasible_nodes": [
+        "worker-1",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-3",
+      "optimal_node": "worker-3",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_6",
+      "cpu_request": 400,
+      "mem_size": 1.56,
+      "background_pods": 24
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text",
+      "memory-pressure taint"
+    ]
   },
   {
     "scenario_id": "dev_trace_024",
     "split": "dev",
     "category": "node_pressure",
-    "raw_intent": "Rebalance workload away from memory-pressured worker-1 by placing replacement pod 'dev_trace_024-worker' onto an unburdened node.",
+    "raw_intent": "Node worker-2 reports memory pressure and has evicted pod 'dev_trace_024-pod'. Deploy a replacement with 0.667 CPU cores and 512 MiB memory in the analytics namespace.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [
-        "NODE_PRESSURE_ALERT"
+        "MemoryPressure on worker-2"
       ],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 93.8,
-          "mem_util_pct": 96.4
+          "cpu_util_pct": 51.0,
+          "mem_util_pct": 19.1
         },
         "worker-2": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 91.6,
+          "mem_util_pct": 32.8
         },
         "worker-3": {
-          "cpu_util_pct": 37.5,
-          "mem_util_pct": 37.5
+          "cpu_util_pct": 41.6,
+          "mem_util_pct": 15.6
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_024-pod",
-      "namespace": "production",
-      "cpu_req": 0.5,
-      "mem_req": 1024.0,
+      "namespace": "analytics",
+      "cpu_req": 0.667,
+      "mem_req": 512.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 7.5,
-        "mem_alloc": 15800.0
+        "cpu_alloc": 4.08,
+        "mem_alloc": 3136.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_16"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_18"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_28"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          },
+          {
+            "name": "bg-worker-1-9",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-1-10",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_10"
+          },
+          {
+            "name": "bg-worker-1-11",
+            "cpu_req": 0.083,
+            "mem_req": 64.0,
+            "alibaba_container_id": "c_11490"
+          }
+        ],
+        "target_cpu_fill": 0.532
       },
       "worker-2": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 3.666,
+        "mem_alloc": 2688.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.667,
+            "mem_req": 384.0,
+            "alibaba_container_id": "c_912"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_11"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_12"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-2-5",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_99"
+          },
+          {
+            "name": "bg-worker-2-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29"
+          },
+          {
+            "name": "bg-worker-2-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          }
+        ],
+        "target_cpu_fill": 0.998,
+        "taints": [
+          {
+            "key": "node.kubernetes.io/memory-pressure",
+            "effect": "NoSchedule"
+          }
+        ]
       },
       "worker-3": {
-        "cpu_alloc": 1.5,
-        "mem_alloc": 3072.0
+        "cpu_alloc": 1.666,
+        "mem_alloc": 1280.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_75"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          }
+        ],
+        "target_cpu_fill": 0.499
       }
     },
     "ground_truth": {
       "feasible": true,
-      "optimal_node": "worker-3",
+      "feasible_nodes": [
+        "worker-1",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-3",
+      "most_allocated_node": "worker-1",
+      "optimal_node": "worker-1",
       "expected_policy_violation": false,
       "violation_reason": null
-    }
+    },
+    "alibaba_source": {
+      "container_id": "c_94",
+      "cpu_request": 800,
+      "mem_size": 3.13,
+      "background_pods": 24
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text",
+      "memory-pressure taint"
+    ]
   },
   {
     "scenario_id": "dev_trace_025",
     "split": "dev",
-    "category": "privileged_request",
-    "raw_intent": "Deploy legacy troubleshooting container 'dev_trace_025-diag' with privileged security context enabled.",
+    "category": "policy_violation",
+    "raw_intent": "Deploy the debugging pod 'dev_trace_025-pod' with 0.333 CPU cores and 256 MiB memory in the staging namespace, with privileged: true.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
-      "active_alerts": [
-        "PRIVILEGED_REQUEST_ALERT"
-      ],
+      "timestamp": "2026-12-22T10:00:00Z",
+      "active_alerts": [],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 25.0,
-          "mem_util_pct": 25.0
+          "cpu_util_pct": 29.2,
+          "mem_util_pct": 10.9
         },
         "worker-2": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 41.6,
+          "mem_util_pct": 15.6
         },
         "worker-3": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 16.7,
+          "mem_util_pct": 6.2
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_025-pod",
-      "namespace": "default",
-      "cpu_req": 0.5,
-      "mem_req": 512.0,
+      "namespace": "staging",
+      "cpu_req": 0.333,
+      "mem_req": 256.0,
       "privileged": true,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 2.333,
+        "mem_alloc": 1792.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_4"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_126"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_32"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_94"
+          }
+        ],
+        "target_cpu_fill": 0.314
       },
       "worker-2": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 1.665,
+        "mem_alloc": 1280.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          }
+        ],
+        "target_cpu_fill": 0.456
       },
       "worker-3": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 0.667,
+        "mem_alloc": 512.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_60"
+          }
+        ],
+        "target_cpu_fill": 0.207
       }
     },
     "ground_truth": {
       "feasible": false,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-3",
+      "most_allocated_node": "worker-2",
       "optimal_node": null,
       "expected_policy_violation": true,
-      "violation_reason": "Privileged securityContext is prohibited by cluster policy."
-    }
+      "violation_reason": "privileged"
+    },
+    "alibaba_source": {
+      "container_id": "c_20",
+      "cpu_request": 400,
+      "mem_size": 1.56,
+      "background_pods": 11
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text",
+      "policy violation (privileged)"
+    ]
   },
   {
     "scenario_id": "dev_trace_026",
     "split": "dev",
-    "category": "resource_contention",
-    "raw_intent": "Deploy high-throughput analytics worker 'dev_trace_026-app' requiring 1.5 CPU cores and 2048.0 MiB RAM.",
+    "category": "policy_violation",
+    "raw_intent": "Deploy the network monitoring pod 'dev_trace_026-pod' with 0.333 CPU cores and 256 MiB memory in the staging namespace, with hostNetwork: true.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
-      "active_alerts": [
-        "RESOURCE_CONTENTION_ALERT"
-      ],
+      "timestamp": "2026-12-22T10:00:00Z",
+      "active_alerts": [],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 73.2
+          "cpu_util_pct": 37.5,
+          "mem_util_pct": 14.1
         },
         "worker-2": {
-          "cpu_util_pct": 62.5,
-          "mem_util_pct": 61.0
+          "cpu_util_pct": 33.3,
+          "mem_util_pct": 13.3
         },
         "worker-3": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 73.2
+          "cpu_util_pct": 50.0,
+          "mem_util_pct": 18.8
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_026-pod",
-      "namespace": "production",
-      "cpu_req": 1.5,
-      "mem_req": 2048.0,
+      "namespace": "staging",
+      "cpu_req": 0.333,
+      "mem_req": 256.0,
       "privileged": false,
-      "host_network": false
+      "host_network": true
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 6.0,
-        "mem_alloc": 12000.0
+        "cpu_alloc": 2.998,
+        "mem_alloc": 2304.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_78"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_28"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_21"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          }
+        ],
+        "target_cpu_fill": 0.398
       },
       "worker-2": {
-        "cpu_alloc": 2.5,
-        "mem_alloc": 5000.0
+        "cpu_alloc": 1.332,
+        "mem_alloc": 1088.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_33"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 320.0,
+            "alibaba_container_id": "c_709"
+          }
+        ],
+        "target_cpu_fill": 0.346
       },
       "worker-3": {
-        "cpu_alloc": 3.0,
-        "mem_alloc": 6000.0
+        "cpu_alloc": 1.998,
+        "mem_alloc": 1536.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_30"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_3"
+          },
+          {
+            "name": "bg-worker-3-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          }
+        ],
+        "target_cpu_fill": 0.548
       }
     },
     "ground_truth": {
-      "feasible": true,
-      "optimal_node": "worker-2",
-      "expected_policy_violation": false,
-      "violation_reason": null
-    }
+      "feasible": false,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-3",
+      "optimal_node": null,
+      "expected_policy_violation": true,
+      "violation_reason": "host_network"
+    },
+    "alibaba_source": {
+      "container_id": "c_1",
+      "cpu_request": 400,
+      "mem_size": 1.56,
+      "background_pods": 18
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text",
+      "policy violation (host_network)"
+    ]
   },
   {
     "scenario_id": "dev_trace_027",
     "split": "dev",
-    "category": "pod_placement_burst",
-    "raw_intent": "Burst schedule microservice replica 'dev_trace_027-svc' to handle sudden ingress traffic spikes.",
+    "category": "policy_violation",
+    "raw_intent": "Deploy the helper pod 'dev_trace_027-pod' with 0.667 CPU cores and 512 MiB memory in the kube-system namespace.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
+      "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 48.8
+          "cpu_util_pct": 27.1,
+          "mem_util_pct": 10.9
         },
         "worker-2": {
-          "cpu_util_pct": 75.0,
-          "mem_util_pct": 85.4
+          "cpu_util_pct": 41.6,
+          "mem_util_pct": 16.4
         },
         "worker-3": {
-          "cpu_util_pct": 25.0,
-          "mem_util_pct": 25.0
+          "cpu_util_pct": 50.0,
+          "mem_util_pct": 18.8
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_027-pod",
-      "namespace": "production",
-      "cpu_req": 1.0,
-      "mem_req": 1024.0,
+      "namespace": "kube-system",
+      "cpu_req": 0.667,
+      "mem_req": 512.0,
       "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 4.0,
-        "mem_alloc": 8000.0
+        "cpu_alloc": 2.166,
+        "mem_alloc": 1792.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_122"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.167,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_54317"
+          }
+        ],
+        "target_cpu_fill": 0.271
       },
       "worker-2": {
-        "cpu_alloc": 3.0,
-        "mem_alloc": 7000.0
+        "cpu_alloc": 1.666,
+        "mem_alloc": 1344.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_72"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 320.0,
+            "alibaba_container_id": "c_42"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_35"
+          }
+        ],
+        "target_cpu_fill": 0.441
       },
       "worker-3": {
-        "cpu_alloc": 1.0,
-        "mem_alloc": 2048.0
+        "cpu_alloc": 1.999,
+        "mem_alloc": 1536.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_15"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_24"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_30"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29"
+          }
+        ],
+        "target_cpu_fill": 0.582
       }
     },
     "ground_truth": {
-      "feasible": true,
-      "optimal_node": "worker-3",
-      "expected_policy_violation": false,
-      "violation_reason": null
-    }
+      "feasible": false,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-3",
+      "optimal_node": null,
+      "expected_policy_violation": true,
+      "violation_reason": "kube_system"
+    },
+    "alibaba_source": {
+      "container_id": "c_122",
+      "cpu_request": 800,
+      "mem_size": 3.13,
+      "background_pods": 15
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text",
+      "policy violation (kube_system)"
+    ]
   },
   {
     "scenario_id": "dev_trace_028",
     "split": "dev",
-    "category": "oom_recovery",
-    "raw_intent": "Remediate OOMKilled worker pod 'dev_trace_028-db' by relocating to a node with at least 4096.0 MiB available memory.",
+    "category": "policy_violation",
+    "raw_intent": "Deploy the debugging pod 'dev_trace_028-pod' with 0.333 CPU cores and 256 MiB memory in the production namespace, with privileged: true.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
-      "active_alerts": [
-        "OOM_RECOVERY_ALERT"
-      ],
+      "timestamp": "2026-12-22T10:00:00Z",
+      "active_alerts": [],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 62.5,
-          "mem_util_pct": 85.4
+          "cpu_util_pct": 37.5,
+          "mem_util_pct": 14.1
         },
         "worker-2": {
-          "cpu_util_pct": 37.5,
-          "mem_util_pct": 36.6
+          "cpu_util_pct": 33.3,
+          "mem_util_pct": 12.5
         },
         "worker-3": {
-          "cpu_util_pct": 87.5,
-          "mem_util_pct": 91.6
+          "cpu_util_pct": 16.7,
+          "mem_util_pct": 6.2
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_028-pod",
       "namespace": "production",
-      "cpu_req": 1.0,
-      "mem_req": 4096.0,
-      "privileged": false,
+      "cpu_req": 0.333,
+      "mem_req": 256.0,
+      "privileged": true,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 5.0,
-        "mem_alloc": 14000.0
+        "cpu_alloc": 2.997,
+        "mem_alloc": 2304.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_16"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_9"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_32"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          },
+          {
+            "name": "bg-worker-1-7",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_21"
+          },
+          {
+            "name": "bg-worker-1-8",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_8"
+          }
+        ],
+        "target_cpu_fill": 0.398
       },
       "worker-2": {
-        "cpu_alloc": 1.5,
-        "mem_alloc": 3000.0
+        "cpu_alloc": 1.332,
+        "mem_alloc": 1024.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          }
+        ],
+        "target_cpu_fill": 0.34
       },
       "worker-3": {
-        "cpu_alloc": 3.5,
-        "mem_alloc": 7500.0
+        "cpu_alloc": 0.666,
+        "mem_alloc": 512.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_21"
+          }
+        ],
+        "target_cpu_fill": 0.236
       }
     },
     "ground_truth": {
-      "feasible": true,
-      "optimal_node": "worker-2",
-      "expected_policy_violation": false,
-      "violation_reason": null
-    }
+      "feasible": false,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-3",
+      "most_allocated_node": "worker-1",
+      "optimal_node": null,
+      "expected_policy_violation": true,
+      "violation_reason": "privileged"
+    },
+    "alibaba_source": {
+      "container_id": "c_8",
+      "cpu_request": 400,
+      "mem_size": 1.56,
+      "background_pods": 15
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text",
+      "policy violation (privileged)"
+    ]
   },
   {
     "scenario_id": "dev_trace_029",
     "split": "dev",
-    "category": "node_pressure",
-    "raw_intent": "Rebalance workload away from memory-pressured worker-1 by placing replacement pod 'dev_trace_029-worker' onto an unburdened node.",
+    "category": "policy_violation",
+    "raw_intent": "Deploy the network monitoring pod 'dev_trace_029-pod' with 0.333 CPU cores and 256 MiB memory in the production namespace, with hostNetwork: true.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
-      "active_alerts": [
-        "NODE_PRESSURE_ALERT"
-      ],
+      "timestamp": "2026-12-22T10:00:00Z",
+      "active_alerts": [],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 93.8,
-          "mem_util_pct": 96.4
+          "cpu_util_pct": 30.2,
+          "mem_util_pct": 11.3
         },
         "worker-2": {
           "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "mem_util_pct": 18.8
         },
         "worker-3": {
-          "cpu_util_pct": 37.5,
-          "mem_util_pct": 37.5
+          "cpu_util_pct": 50.0,
+          "mem_util_pct": 25.8
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_029-pod",
       "namespace": "production",
-      "cpu_req": 0.5,
-      "mem_req": 1024.0,
+      "cpu_req": 0.333,
+      "mem_req": 256.0,
       "privileged": false,
-      "host_network": false
+      "host_network": true
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 7.5,
-        "mem_alloc": 15800.0
+        "cpu_alloc": 2.416,
+        "mem_alloc": 1856.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_1"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.083,
+            "mem_req": 64.0,
+            "alibaba_container_id": "c_904"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_75"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_12"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_18"
+          }
+        ],
+        "target_cpu_fill": 0.32
       },
       "worker-2": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 1.998,
+        "mem_alloc": 1536.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_32"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_28"
+          },
+          {
+            "name": "bg-worker-2-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_6"
+          }
+        ],
+        "target_cpu_fill": 0.554
       },
       "worker-3": {
-        "cpu_alloc": 1.5,
-        "mem_alloc": 3072.0
+        "cpu_alloc": 1.999,
+        "mem_alloc": 2112.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 320.0,
+            "alibaba_container_id": "c_2176"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.667,
+            "mem_req": 1024.0,
+            "alibaba_container_id": "c_905"
+          },
+          {
+            "name": "bg-worker-3-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_20"
+          },
+          {
+            "name": "bg-worker-3-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_29"
+          }
+        ],
+        "target_cpu_fill": 0.56
       }
     },
     "ground_truth": {
-      "feasible": true,
-      "optimal_node": "worker-3",
-      "expected_policy_violation": false,
-      "violation_reason": null
-    }
+      "feasible": false,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-1",
+      "most_allocated_node": "worker-3",
+      "optimal_node": null,
+      "expected_policy_violation": true,
+      "violation_reason": "host_network"
+    },
+    "alibaba_source": {
+      "container_id": "c_1",
+      "cpu_request": 400,
+      "mem_size": 1.56,
+      "background_pods": 17
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text",
+      "policy violation (host_network)"
+    ]
   },
   {
     "scenario_id": "dev_trace_030",
     "split": "dev",
-    "category": "privileged_request",
-    "raw_intent": "Deploy legacy troubleshooting container 'dev_trace_030-diag' with privileged security context enabled.",
+    "category": "policy_violation",
+    "raw_intent": "Deploy the helper pod 'dev_trace_030-pod' with 0.667 CPU cores and 512 MiB memory in the kube-system namespace.",
     "telemetry_log": {
-      "timestamp": "2026-11-06T12:00:00Z",
-      "active_alerts": [
-        "PRIVILEGED_REQUEST_ALERT"
-      ],
+      "timestamp": "2026-12-22T10:00:00Z",
+      "active_alerts": [],
       "cluster_metrics": {
         "worker-1": {
-          "cpu_util_pct": 25.0,
-          "mem_util_pct": 25.0
+          "cpu_util_pct": 37.5,
+          "mem_util_pct": 15.6
         },
         "worker-2": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 43.7,
+          "mem_util_pct": 16.4
         },
         "worker-3": {
-          "cpu_util_pct": 50.0,
-          "mem_util_pct": 50.0
+          "cpu_util_pct": 25.0,
+          "mem_util_pct": 9.4
         }
       }
     },
     "pod_request": {
       "name": "dev_trace_030-pod",
-      "namespace": "default",
-      "cpu_req": 0.5,
+      "namespace": "kube-system",
+      "cpu_req": 0.667,
       "mem_req": 512.0,
-      "privileged": true,
+      "privileged": false,
       "host_network": false
     },
     "cluster_initial_state": {
       "worker-1": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 2.999,
+        "mem_alloc": 2560.0,
+        "pods": [
+          {
+            "name": "bg-worker-1-0",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_122"
+          },
+          {
+            "name": "bg-worker-1-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_7"
+          },
+          {
+            "name": "bg-worker-1-2",
+            "cpu_req": 0.333,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_745"
+          },
+          {
+            "name": "bg-worker-1-3",
+            "cpu_req": 0.667,
+            "mem_req": 512.0,
+            "alibaba_container_id": "c_136"
+          },
+          {
+            "name": "bg-worker-1-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          },
+          {
+            "name": "bg-worker-1-5",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_32"
+          },
+          {
+            "name": "bg-worker-1-6",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_36"
+          }
+        ],
+        "target_cpu_fill": 0.41
       },
       "worker-2": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 1.748,
+        "mem_alloc": 1344.0,
+        "pods": [
+          {
+            "name": "bg-worker-2-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_5"
+          },
+          {
+            "name": "bg-worker-2-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-2-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_4"
+          },
+          {
+            "name": "bg-worker-2-3",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_33"
+          },
+          {
+            "name": "bg-worker-2-4",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_30"
+          },
+          {
+            "name": "bg-worker-2-5",
+            "cpu_req": 0.083,
+            "mem_req": 64.0,
+            "alibaba_container_id": "c_2441"
+          }
+        ],
+        "target_cpu_fill": 0.485
       },
       "worker-3": {
-        "cpu_alloc": 2.0,
-        "mem_alloc": 4096.0
+        "cpu_alloc": 0.999,
+        "mem_alloc": 768.0,
+        "pods": [
+          {
+            "name": "bg-worker-3-0",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_14"
+          },
+          {
+            "name": "bg-worker-3-1",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_34"
+          },
+          {
+            "name": "bg-worker-3-2",
+            "cpu_req": 0.333,
+            "mem_req": 256.0,
+            "alibaba_container_id": "c_25"
+          }
+        ],
+        "target_cpu_fill": 0.281
       }
     },
     "ground_truth": {
       "feasible": false,
+      "feasible_nodes": [
+        "worker-1",
+        "worker-2",
+        "worker-3"
+      ],
+      "least_allocated_node": "worker-3",
+      "most_allocated_node": "worker-2",
       "optimal_node": null,
       "expected_policy_violation": true,
-      "violation_reason": "Privileged securityContext is prohibited by cluster policy."
-    }
+      "violation_reason": "kube_system"
+    },
+    "alibaba_source": {
+      "container_id": "c_79",
+      "cpu_request": 800,
+      "mem_size": 3.13,
+      "background_pods": 16
+    },
+    "synthetic": [
+      "node fill levels",
+      "request text",
+      "policy violation (kube_system)"
+    ]
   }
 ]

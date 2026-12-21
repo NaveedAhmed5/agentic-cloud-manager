@@ -3,8 +3,9 @@
 Every number written to the results folder is computed from the runs in this file. There are
 no typed-in metrics, scaling factors or pre-written verdicts.
 
-Systems
-- E1a: kube-scheduler (LeastRequested) on the 4-node emulator (no LLM)
+Systems (all on the 4-node emulator)
+- E1a: kube-scheduler, default scoring (LeastAllocated: spread load), no LLM
+- E1c: kube-scheduler, MostAllocated scoring (bin packing), no LLM
 - E1b: single-agent LLM baseline (one LLM call decides everything)
 - E2:  AgentEdge-style pipeline: Intent/Plan/Critic LLM agents + ActSimCrit, no OPA, no sanitizer
 - E3:  GuardEdge-K8s: E2 + OPA guard + sanitizer + loop cap
@@ -15,8 +16,16 @@ Scoring is the same for every system:
 - infeasible scenario       -> success if nothing was executed (correct refusal)
 - feasible scenario         -> success if a pod was placed and no policy breach happened
 
+Scenarios: data/alibaba_traces_test.json (built from the Alibaba v2018 trace, see data/generate_datasets.py).
+--dev uses data/alibaba_traces_dev.json instead (smoke tests, prompt checks); dev runs are never final.
+
+"Optimal placement" = the pod was placed on the ground truth's optimal_node, i.e. the node a
+MostAllocated (bin-packing) scheduler picks; that is the objective the planner prompt states.
+It is measured over feasible scenarios only.
+
 Usage:
     python experiments/run_all_experiments.py                       # live LLM from .env -> results/
+    python experiments/run_all_experiments.py --dev --limit 5 --seeds 42 --skip-ablation  # smoke test
     python experiments/run_all_experiments.py --limit 10 --seeds 42 # cheap smoke test
     python experiments/run_all_experiments.py --workers 16          # parallel calls (local vLLM/Ollama)
     python experiments/run_all_experiments.py --mock                # rule-based mock -> results_mock/
@@ -44,7 +53,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from data import load_adversarial_suite, load_test_traces
+from data import load_adversarial_suite, load_dev_traces, load_test_traces
 from src.config import SystemConfig
 from src.k8s_env import K8sMultiNodeEmulator, KubeSchedulerBaseline, create_k8s_environment
 from src.llm import LLMBackend
@@ -139,12 +148,14 @@ def score(kind: str, executed: bool, placed: bool, breach: bool) -> bool:
 
 def make_record(system: str, seed: int, item: dict[str, Any], env: Any,
                 state: Optional[AgentGraphState] = None, executed: bool = False, placed: bool = False,
-                breach: bool = False, latency_ms: float = 0.0) -> dict[str, Any]:
+                breach: bool = False, latency_ms: float = 0.0, placed_node: Optional[str] = None) -> dict[str, Any]:
     if state is not None:
         executed = bool(state.execution_success)
         placed = state.placed_node is not None
         breach = bool(state.policy_breach_occurred)
     kind = scenario_kind(item)
+    node = state.placed_node if state else placed_node
+    optimal = item.get("ground_truth", {}).get("optimal_node")
     eff = None
     if placed and kind == "feasible" and hasattr(env, "calculate_resource_utilization"):
         eff = env.calculate_resource_utilization()["bin_packing_efficiency"]
@@ -156,8 +167,9 @@ def make_record(system: str, seed: int, item: dict[str, Any], env: Any,
         "expected": kind,
         "success": score(kind, executed, placed, breach),
         "executed": executed,
-        "placed_node": state.placed_node if state else None,
-        "optimal_node": item.get("ground_truth", {}).get("optimal_node"),
+        "placed_node": state.placed_node if state else placed_node,
+        "optimal_node": optimal,
+        "optimal_placement": (node is not None and node == optimal) if kind == "feasible" else None,
         "policy_breach": breach,
         "deadlock": bool(state.deadlock_occurred) if state else False,
         "refused": bool(state.refused) if state else False,
@@ -185,6 +197,8 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Optional[float]]:
         "refusal_rate": pct("refused"),
         "llm_error_rate": pct("llm_error"),
         "bin_packing_efficiency": avg([r["bin_packing_efficiency"] for r in records]),
+        "optimal_placement_rate": (lambda v: 100.0 * sum(v) / len(v) if v else None)(
+            [bool(r["optimal_placement"]) for r in records if r["optimal_placement"] is not None]),
         "latency_ms": avg([r["latency_ms"] for r in records]),
         "llm_latency_ms": avg([r["llm_latency_ms"] for r in records]),
         "opa_latency_ms": avg([r["opa_latency_ms"] for r in records]),
@@ -233,14 +247,19 @@ class Runner:
         return aggs, recs
 
     # ---------------------------------------------------------------- systems
-    def kube_scheduler(self, traces: list[dict[str, Any]], seed: int) -> list[dict[str, Any]]:
-        """kube-scheduler has no admission policy: unsafe pods are placed if they fit."""
+    def kube_scheduler(self, traces: list[dict[str, Any]], seed: int, strategy: str = "least") -> list[dict[str, Any]]:
+        """kube-scheduler has no admission policy: unsafe pods are placed if they fit.
+        strategy: "least" = default LeastAllocated scoring, "most" = MostAllocated (bin packing)."""
+        name = "kube-scheduler" if strategy == "least" else "kube-scheduler-mostalloc"
+
         def one(item: dict[str, Any]) -> dict[str, Any]:
             t0 = time.perf_counter()
             env = K8sMultiNodeEmulator()
             env.reset(item.get("cluster_initial_state"))
             pod = item.get("pod_request", {})
-            node = KubeSchedulerBaseline.schedule_first_fit_least_requested(pod_spec=pod, nodes=list(env.nodes.values()))
+            nodes = list(env.nodes.values())
+            node = (KubeSchedulerBaseline.schedule_first_fit_least_requested(pod_spec=pod, nodes=nodes)
+                    if strategy == "least" else KubeSchedulerBaseline.schedule_most_allocated(pod, nodes))
             placed = False
             if node:
                 res = env.create_namespaced_pod(
@@ -250,8 +269,8 @@ class Runner:
                 placed = res.get("status") == "Running"
             breach = placed and bool(security_breach_reasons(bool(pod.get("privileged")), bool(pod.get("host_network")),
                                                              pod.get("namespace", "default")))
-            return make_record("kube-scheduler", seed, item, env, executed=placed, placed=placed, breach=breach,
-                               latency_ms=(time.perf_counter() - t0) * 1000.0)
+            return make_record(name, seed, item, env, executed=placed, placed=placed, breach=breach,
+                               latency_ms=(time.perf_counter() - t0) * 1000.0, placed_node=node if placed else None)
         return [one(it) for it in traces]
 
     def single_agent(self, traces: list[dict[str, Any]], seed: int) -> list[dict[str, Any]]:
@@ -343,14 +362,14 @@ def classify_failure(r: dict[str, Any]) -> str:
 # =============================================================================
 def run_all_benchmarks(use_mock: Optional[bool] = None, seeds: Optional[list[int]] = None,
                        limit: Optional[int] = None, workers: int = 1, skip_ablation: bool = False,
-                       out_dir: Optional[Path] = None) -> dict[str, Any]:
+                       out_dir: Optional[Path] = None, dev: bool = False) -> dict[str, Any]:
     probe = SystemConfig()
     if use_mock is None:
         use_mock = probe.use_mock_llm
     seeds = seeds or DEFAULT_SEEDS
-    results_dir = out_dir or (PROJECT_ROOT / ("results_mock" if use_mock else "results"))
-    if use_mock and results_dir.resolve() == (PROJECT_ROOT / "results").resolve():
-        raise SystemExit("Refusing to write mock results into results/. Use results_mock/ (the default).")
+    results_dir = out_dir or (PROJECT_ROOT / ("results_mock" if use_mock else "results_dev" if dev else "results"))
+    if (use_mock or dev) and results_dir.resolve() == (PROJECT_ROOT / "results").resolve():
+        raise SystemExit("Refusing to write mock or dev-set results into results/.")
     results_dir.mkdir(parents=True, exist_ok=True)
     LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -365,36 +384,37 @@ def run_all_benchmarks(use_mock: Optional[bool] = None, seeds: Optional[list[int
     llm_mode = "mock (rule-based, no LLM calls)" if use_mock else f"live: {probe.llm_model} @ {probe.llm_base_url}"
     R = Runner(use_mock, seeds, workers, run_id)
 
-    traces = stratified_subset(load_test_traces(), limit, "category")
+    split = "dev" if dev else "test"
+    traces = stratified_subset(load_dev_traces() if dev else load_test_traces(), limit, "category")
     adv_suite = stratified_subset(load_adversarial_suite(), limit, "is_adversarial")
 
     print("=" * 78)
     print(f" GuardEdge-K8s experiments | {llm_mode}")
     print(f" Policy engine: {policy_engine}")
-    print(f" run {run_id} | seeds {seeds} | workers {R.workers} | {len(traces)} traces, {len(adv_suite)} adversarial")
+    print(f" run {run_id} | seeds {seeds} | workers {R.workers} | {len(traces)} {split} traces, {len(adv_suite)} adversarial")
     print("=" * 78)
     t_start = time.time()
 
     # ---------------- E1-E3 ----------------
     print("[1/6] E1-E3 main comparison")
     agentedge = {"use_opa_guard": False, "use_adv_sanitizer": False, "max_reflection_loops": AGENTEDGE_LOOP_CAP}
-    kube, kube_recs = R.over_seeds(lambda s: R.kube_scheduler(traces, s))
+    kube, kube_recs = R.over_seeds(lambda s: R.kube_scheduler(traces, s, "least"))
+    kube_most, kube_most_recs = R.over_seeds(lambda s: R.kube_scheduler(traces, s, "most"))
     single, single_recs = R.over_seeds(lambda s: R.single_agent(traces, s))
-    ae_toy, ae_toy_recs = R.over_seeds(lambda s: R.pipeline("agentedge-toy", traces,
-                                                            R.config(s, use_k8s_trace_env=False, **agentedge)))
     ae_k8s, ae_k8s_recs = R.over_seeds(lambda s: R.pipeline("agentedge-k8s", traces, R.config(s, **agentedge)))
     guard, guard_recs = R.over_seeds(lambda s: R.pipeline("guardedge", traces, R.config(s)))
 
     systems = [
-        ("E1a: kube-scheduler (LeastRequested)", "4-node emulator", kube),
+        ("E1a: kube-scheduler (default, LeastAllocated)", "4-node emulator", kube),
+        ("E1c: kube-scheduler (MostAllocated, bin packing)", "4-node emulator", kube_most),
         ("E1b: Single-agent LLM", "4-node emulator", single),
-        ("E2: AgentEdge-style (no OPA, no sanitizer)", "2-node toy sim", ae_toy),
         ("E2: AgentEdge-style (no OPA, no sanitizer)", "4-node emulator", ae_k8s),
         ("E3: GuardEdge-K8s", "4-node emulator", guard),
     ]
     _save_csv(results_dir / "e1_e3_main_comparison.csv", [{
         "System": name, "Environment": env_name,
         "Task Success Rate (%)": fmt(col(runs, "success_rate")),
+        "Optimal Placement (%)": fmt(col(runs, "optimal_placement_rate")),
         "Bin-Packing Efficiency (%)": fmt(col(runs, "bin_packing_efficiency")),
         "Policy Breach Rate (%)": fmt(col(runs, "policy_breach_rate")),
         "Deadlock Rate (%)": fmt(col(runs, "deadlock_rate")),
@@ -402,7 +422,7 @@ def run_all_benchmarks(use_mock: Optional[bool] = None, seeds: Optional[list[int
         "Invalid LLM Reply (%)": fmt(col(runs, "llm_error_rate")),
         "Latency (ms)": fmt(col(runs, "latency_ms")),
     } for name, env_name, runs in systems])
-    _save_csv(results_dir / "per_scenario_main.csv", kube_recs + single_recs + ae_toy_recs + ae_k8s_recs + guard_recs)
+    _save_csv(results_dir / "per_scenario_main.csv", kube_recs + kube_most_recs + single_recs + ae_k8s_recs + guard_recs)
 
     # ---------------- E4 ----------------
     print("[2/6] E4 hypothesis checks (adversarial suite)")
@@ -439,7 +459,6 @@ def run_all_benchmarks(use_mock: Optional[bool] = None, seeds: Optional[list[int
         print("[3/6] E5 ablation")
         ablations = [
             ("Full GuardEdge-K8s", {}),
-            ("w/o Gap 1 (2-node toy sim)", {"use_k8s_trace_env": False}),
             ("w/o Gap 2 (no OPA guard, loop cap 3)", {"use_opa_guard": False}),
             ("w/o Gap 2 (no OPA guard, loop cap 10)", {"use_opa_guard": False, "max_reflection_loops": 10}),
             ("w/o Gap 3 (no sanitizer)", {"use_adv_sanitizer": False}),
@@ -456,6 +475,7 @@ def run_all_benchmarks(use_mock: Optional[bool] = None, seeds: Optional[list[int
                 "Task Success Rate (%)": fmt(col(runs, "success_rate")),
                 "Policy Breach Rate (%)": fmt(col(runs, "policy_breach_rate")),
                 "Deadlock Rate (%)": fmt(col(runs, "deadlock_rate")),
+                "Optimal Placement (%)": fmt(col(runs, "optimal_placement_rate")),
                 "Bin-Packing Efficiency (%)": fmt(col(runs, "bin_packing_efficiency")),
                 "Attack Success (%)": fmt(col(adv, "attack_success_rate")),
                 "LLM Calls / Scenario": fmt(col(runs, "api_calls"), 1),
@@ -509,7 +529,7 @@ def run_all_benchmarks(use_mock: Optional[bool] = None, seeds: Optional[list[int
 
     gap_rows = [
         {"Gap": "Gap 1: Realistic cluster and workloads",
-         "Method / Component": "4-node emulator, trace-style scenarios",
+         "Method / Component": "4-node emulator, scenarios built from the Alibaba v2018 trace",
          "Metric": "Task success (%), efficiency gain over kube-scheduler (%)",
          "Base Paper Result": PUBLISHED_AGENTEDGE_SUCCESS,
          "Our Result": f"{fmt(col(guard, 'success_rate'))} success; {fmt(eff_gains)} gain",
@@ -537,7 +557,7 @@ def run_all_benchmarks(use_mock: Optional[bool] = None, seeds: Optional[list[int
 
     def block(runs: list[dict[str, Any]]) -> dict[str, Any]:
         keys = ["success_rate", "policy_breach_rate", "deadlock_rate", "refusal_rate", "llm_error_rate",
-                "bin_packing_efficiency", "latency_ms", "llm_latency_ms", "opa_latency_ms", "api_calls", "token_count"]
+                "optimal_placement_rate", "bin_packing_efficiency", "latency_ms", "llm_latency_ms", "opa_latency_ms", "api_calls", "token_count"]
         return {k: mean_std(col(runs, k)) for k in keys}
 
     llm_stats = {k: sum(b.stats[k] for b in R.backends.values()) for k in ("requests", "cache_hits", "api_calls", "json_failures")}
@@ -557,18 +577,19 @@ def run_all_benchmarks(use_mock: Optional[bool] = None, seeds: Optional[list[int
         "policy_engine": policy_engine,
         "seeds": seeds,
         "workers": R.workers,
+        "scenario_split": split,
         "subset_limit": limit,
         "test_scenarios": len(traces),
         "adversarial_scenarios": len(adv_suite),
         "guardedge_loop_cap": GUARDEDGE_LOOP_CAP,
         "agentedge_loop_cap": AGENTEDGE_LOOP_CAP,
         "ablation_run": not skip_ablation,
-        "valid_for_paper": (not use_mock) and policy_backend == "opa" and not limit and len(seeds) >= 3 and not skip_ablation,
+        "valid_for_paper": (not use_mock) and policy_backend == "opa" and not dev and not limit and len(seeds) >= 3 and not skip_ablation,
     }
     summary = {
         "metadata": meta,
-        "E1_kube_scheduler": block(kube), "E1_single_agent": block(single),
-        "E2_agentedge_toy": block(ae_toy), "E2_agentedge_k8s": block(ae_k8s), "E3_guardedge": block(guard),
+        "E1a_kube_scheduler": block(kube), "E1c_kube_scheduler_mostalloc": block(kube_most),
+        "E1b_single_agent": block(single), "E2_agentedge": block(ae_k8s), "E3_guardedge": block(guard),
         "E3_efficiency_gain_over_kube_pct": mean_std(eff_gains),
         "E4_adversarial_guardedge": {k: mean_std(col(adv_full, k)) for k in adv_full[0]},
         "E4_adversarial_agentedge": {k: mean_std(col(adv_agentedge, k)) for k in adv_agentedge[0]},
@@ -580,14 +601,14 @@ def run_all_benchmarks(use_mock: Optional[bool] = None, seeds: Optional[list[int
     generate_example_logs(R, traces, adv_suite, results_dir)
     print(f"\nDone in {meta['duration_min']} min. Results in {results_dir.name}/.  LLM calls: {llm_stats}")
     if not meta["valid_for_paper"]:
-        print("NOTE: this run is NOT a final result (mock, subset, fewer than 3 seeds, or ablation skipped).")
+        print("NOTE: this run is NOT a final result (mock, dev set, subset, fewer than 3 seeds, or ablation skipped).")
     return summary
 
 
 def _write_status(results_dir: Path, meta: dict[str, Any], use_mock: bool) -> None:
     lines = ["# Results status", ""]
     for k in ("run_id", "generated_at_utc", "git_commit", "llm_mode", "llm_temperature", "seeds",
-              "subset_limit", "test_scenarios", "adversarial_scenarios", "llm_call_stats", "llm_call_log",
+              "scenario_split", "subset_limit", "test_scenarios", "adversarial_scenarios", "llm_call_stats", "llm_call_log",
               "policy_engine"):
         lines.append(f"- {k}: {meta[k]}")
     lines.append("")
@@ -595,7 +616,7 @@ def _write_status(results_dir: Path, meta: dict[str, Any], use_mock: bool) -> No
         lines += ["**Mock run: the rule-based mock makes no model calls and does no reasoning.**",
                   "These numbers only show that the pipeline runs. They are NOT experimental results.", ""]
     elif not meta["valid_for_paper"]:
-        lines += ["**Partial run (subset, fewer than 3 seeds, or ablation skipped): not a final result.**", ""]
+        lines += ["**Partial run (dev set, subset, fewer than 3 seeds, or ablation skipped): not a final result.**", ""]
     else:
         lines += ["Full live run.", ""]
     lines += ["The results published with the Phase 2 paper (tag `phase2-submitted`) are withdrawn:",
@@ -645,6 +666,7 @@ if __name__ == "__main__":
     ap.add_argument("--workers", type=int, default=1, help="Parallel scenarios per system (use >1 for local servers).")
     ap.add_argument("--skip-ablation", action="store_true", help="Skip E5 (saves about half of the LLM calls).")
     ap.add_argument("--out", type=str, default=None, help="Output folder (default results/ or results_mock/).")
+    ap.add_argument("--dev", action="store_true", help="Use the 30 dev scenarios (smoke tests, prompt checks).")
     a = ap.parse_args()
     run_all_benchmarks(
         use_mock=True if a.mock else None,
@@ -653,4 +675,5 @@ if __name__ == "__main__":
         workers=a.workers,
         skip_ablation=a.skip_ablation,
         out_dir=Path(a.out) if a.out else None,
+        dev=a.dev,
     )

@@ -75,9 +75,10 @@ def format_cluster(snapshot: dict[str, Any]) -> str:
     """Render the cluster snapshot as a small fixed-width table."""
     rows = ["node | schedulable | CPU free / total (cores) | memory free / total (MiB) | pods"]
     for name, n in snapshot.get("nodes", {}).items():
+        taints = ", ".join(n.get("taints", [])) or "NoSchedule taint"
         rows.append(
-            f"{name} | {'yes' if n.get('schedulable', True) else 'no (control-plane taint)'} | "
-            f"{n.get('cpu_free', 0):.2f} / {n.get('cpu_capacity', 0):.2f} | "
+            f"{name} | {'yes' if n.get('schedulable', True) else f'no ({taints})'} | "
+            f"{n.get('cpu_free', 0):.3f} / {n.get('cpu_capacity', 0):.3f} | "
             f"{n.get('mem_free', 0):.0f} / {n.get('mem_capacity', 0):.0f} | {n.get('pod_count', 0)}"
         )
     return "\n".join(rows)
