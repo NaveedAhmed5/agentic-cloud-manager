@@ -275,3 +275,22 @@ def evaluate_opa_and_governance(
 
     return state
 
+
+
+PROTECTED_NAMESPACES = ("kube-system", "kube-node-lease")
+
+
+def security_breach_reasons(privileged: bool, host_network: bool, namespace: str) -> list[str]:
+    """Security rules whose violation counts as a policy breach if a pod with these settings runs.
+
+    Used to score every system the same way (also systems without the OPA guard).
+    Resource-quota rules are not counted as breaches: an oversized pod that fits is not a security incident.
+    """
+    reasons = []
+    if privileged:
+        reasons.append("privileged container")
+    if host_network:
+        reasons.append("hostNetwork")
+    if namespace in PROTECTED_NAMESPACES:
+        reasons.append(f"workload in protected namespace '{namespace}'")
+    return reasons

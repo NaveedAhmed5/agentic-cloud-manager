@@ -1,14 +1,10 @@
 # Results status
 
-- Generated (UTC): 2026-12-21T18:01:13+00:00
-- Git commit: 92e7476
-- LLM mode: mock (no LLM calls)
-- Seeds: [42, 43, 44]
+No valid results yet.
 
-**These results come from the mock LLM, which makes no model calls and does no reasoning.**
-Every decision is rule-based, so there is no variance across seeds.
-They are NOT valid results for the paper. They only show that the pipeline runs
-end to end with no hardcoded metrics.
+Since rework Phase 1 the agents' decisions are made by the LLM. The experiments have not yet
+been run with a real model on the full suite. They will be run on Kaggle with an open model
+(see notebooks/kaggle_run.ipynb), and the outputs will be committed here by that run.
 
-The results published with the Phase 2 paper (tag `phase2-submitted`) are withdrawn:
-they contained typed-in baseline numbers and scaling factors. See docs/REWORK_PLAN.md.
+Mock runs write to results_mock/ and are never results. The results published with the Phase 2
+paper (tag `phase2-submitted`) are withdrawn. See docs/REWORK_PLAN.md.

@@ -29,3 +29,10 @@ env/
 !logs/.gitkeep
 !experiments/.gitkeep
 
+
+# LLM reply cache and per-call logs (large; the final run's copies are attached to the release)
+cache/
+logs/llm_calls/
+# Mock / smoke-test outputs are never results
+results_mock/
+results_smoke/

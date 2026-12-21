@@ -278,3 +278,39 @@ and its deadlock rate is 7% (the 7 infeasible scenarios hit the loop cap). Guard
 pipeline share the same placement rule, so their efficiency is identical. These numbers only show that the
 pipeline runs without hardcoded values; real results need Phase 1 (LLM-driven decisions).
 
+
+## Entry #8: 2026-12-21 — Rework Phase 1: LLM-driven decisions
+
+### Problem
+Until now every decision was made by rules (regex intent parsing, a fixed placement score, a
+rule-based critic). In live mode the LLM's reply was only appended to the log text.
+
+### Changes
+- `src/llm.py`: one backend for all agents. JSON-only replies validated against pydantic schemas;
+  an invalid reply is re-asked once, then the episode fails (`LLMOutputError`). API errors are retried
+  with backoff and abort the run if they persist (never counted as agent failures). Optional client-side
+  rate limit. Every call is logged to `logs/llm_calls/<run_id>.jsonl`. Replies are cached by
+  (model, prompt, seed, occurrence), so interrupted runs resume and identical requests across
+  configurations share one sample.
+- `src/prompts.py`: all prompts and output schemas in one place.
+- Intent, Planning and Critic agents and the single-agent baseline now act on the LLM's JSON. The planner
+  can refuse; it cannot change the CPU/memory request. With the OPA guard on, a policy violation is a
+  rejection before the critic LLM is asked.
+- The dry-run now also rejects unschedulable (control-plane) nodes. Policy breaches are counted only when
+  a pod actually ran with unsafe settings (privileged, hostNetwork, protected namespace), using one shared
+  definition for all systems.
+- Scoring: a feasible task succeeds only if a pod was actually placed.
+- Experiments: `--workers`, `--limit` (stratified), `--seeds`, `--skip-ablation`, `--out`; refusal and
+  invalid-reply rates; LLM latency; an AgentEdge-style adversarial comparison. Mock runs go to `results_mock/`.
+- `src/mock_llm.py`: rule-based replies for unit tests only.
+- `notebooks/kaggle_run.ipynb`: runs the experiments on a Kaggle GPU with Ollama.
+
+### Live check
+One GuardEdge episode with gemini-3.5-flash-lite: the planner LLM chose worker-2 (the dataset's optimal
+node), the critic LLM approved, the pod was placed. 3 calls, 1,414 tokens. A transient 500 error was retried.
+
+### Model decision
+The full run needs several thousand calls: too many for the Gemini free tier (500 requests/day) and too
+heavy for our laptop. We will run an open model (default qwen2.5:7b-instruct) with Ollama on a free
+Kaggle GPU and name the exact model in the paper.
+

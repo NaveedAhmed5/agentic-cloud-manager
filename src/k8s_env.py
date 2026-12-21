@@ -296,11 +296,16 @@ class K8sMultiNodeEmulator:
             "mem_utilization_pct": round((alloc_mem / total_mem) * 100, 2) if total_mem else 0.0,
             "nodes": {
                 name: {
+                    "cpu_capacity": node.cpu_capacity,
+                    "mem_capacity": node.mem_capacity,
                     "cpu_util": node.cpu_utilization,
                     "mem_util": node.mem_utilization,
-                    "cpu_free": node.cpu_free,
-                    "mem_free": node.mem_free,
+                    "cpu_free": round(node.cpu_free, 4),
+                    "mem_free": round(node.mem_free, 2),
                     "pod_count": len(node.pods),
+                    "schedulable": node.is_ready and not any(
+                        t.get("effect") == "NoSchedule" for t in node.taints
+                    ),
                 }
                 for name, node in self.nodes.items()
             },
@@ -412,10 +417,14 @@ class ToyTwoNodeSimulator:
             "total_nodes": 2,
             "nodes": {
                 name: {
+                    "cpu_capacity": node.cpu_capacity,
+                    "mem_capacity": node.mem_capacity,
                     "cpu_util": node.cpu_utilization,
                     "mem_util": node.mem_utilization,
-                    "cpu_free": node.cpu_free,
-                    "mem_free": node.mem_free,
+                    "cpu_free": round(node.cpu_free, 4),
+                    "mem_free": round(node.mem_free, 2),
+                    "pod_count": len(node.pods),
+                    "schedulable": True,
                 }
                 for name, node in self.nodes.items()
             },

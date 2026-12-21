@@ -13,18 +13,22 @@ Its experiment script returned typed-in numbers for the AgentEdge baseline, mult
 figures by hand-set factors (×1.15 for GuardEdge, ×0.91 for kube-scheduler), printed pre-written
 "Supported" verdicts, scripted the baseline critic's failures, and ran only with a mock LLM that makes no calls.
 
-The rework follows [`docs/REWORK_PLAN.md`](docs/REWORK_PLAN.md). Current state (Phase 0 done):
+The rework follows [`docs/REWORK_PLAN.md`](docs/REWORK_PLAN.md). Current state (Phases 0 and 1 done):
 
-- Every hardcoded metric, multiplier and verdict has been removed. All tables are computed from the runs.
-- The same success rule is used for every system (see `experiments/run_all_experiments.py`).
-- A failed live LLM call now raises an error instead of silently falling back to the mock.
-- **Known limitations that are still true:** the agents' decisions are rule-based (in live mode the LLM's
-  reply is only logged); the "Alibaba" scenarios are synthetic; the cluster is a Python emulator; the OPA
-  engine is a Python re-implementation of the Rego rules; the attack suite was written by us.
-  Phases 1–4 of the plan address these.
+- **Phase 0:** every hardcoded metric, multiplier and verdict was removed. All tables are computed from the runs,
+  with the same success rule for every system.
+- **Phase 1:** the agents' decisions are now made by the LLM. The Intent, Planning and Critic agents and the
+  single-agent baseline each return one JSON object that is validated against a schema
+  ([`src/prompts.py`](src/prompts.py)). An invalid reply fails the episode; nothing falls back to rules. Every call
+  (prompt, reply, tokens, latency) is logged to `logs/llm_calls/`. Any OpenAI-compatible endpoint works
+  (Gemini, or a local Ollama/vLLM server). The mock is only used by unit tests, and mock experiment runs go to
+  `results_mock/`.
+- **Known limitations that are still true:** the "Alibaba" scenarios are synthetic; the cluster is a Python
+  emulator; the OPA engine is a Python re-implementation of the Rego rules; the attack suite was written by us.
+  Phases 2–4 of the plan address these.
 
-Current results are in [`results/`](results/). Check [`results/RESULTS_STATUS.md`](results/RESULTS_STATUS.md)
-for how they were produced: results from the mock LLM are **not** valid results.
+There are **no valid results yet**. [`results/RESULTS_STATUS.md`](results/RESULTS_STATUS.md) always states how the
+current results were produced.
 
 ---
 
@@ -166,19 +170,26 @@ cp .env.example .env              # then edit .env
 ## Running
 
 ```bash
-pytest -q tests/                                   # unit tests (always use the mock, no API calls)
-python experiments/run_all_experiments.py --mock   # pipeline check with the mock; results NOT valid
-python experiments/run_all_experiments.py          # live LLM from .env (needs LLM_API_KEY)
-python main.py --mode demo                         # interactive demo
+pytest -q tests/                                                    # unit tests (mock only, no API calls)
+python experiments/run_all_experiments.py --limit 5 --seeds 42 --skip-ablation   # cheap live smoke test
+python experiments/run_all_experiments.py --workers 8               # full live run -> results/
+python experiments/run_all_experiments.py --mock                    # pipeline check -> results_mock/ (not results)
+python main.py --mode demo                                          # interactive demo
 ```
+
+The full run makes several thousand LLM calls, which exceeds the Gemini free tier (500 requests/day).
+[`notebooks/kaggle_run.ipynb`](notebooks/kaggle_run.ipynb) runs it on a free Kaggle GPU with an open model
+served by Ollama. Replies are cached in `cache/llm/`, so an interrupted run resumes without repeating calls.
 
 ## Repository layout
 
 ```
-src/          config, state, agents, orchestrator, emulator (k8s_env), OPA re-implementation, sanitizer
+src/          config, state, agents, orchestrator, llm (backend), prompts (prompts + output schemas),
+              mock_llm (tests only), emulator (k8s_env), OPA re-implementation, sanitizer
 src/policies/ k8s_safety.rego
 data/         dataset generator and generated scenario files (synthetic)
 experiments/  run_all_experiments.py (E1–E6)
+notebooks/    kaggle_run.ipynb (full run on a Kaggle GPU with Ollama)
 results/      generated tables, per-scenario records, RESULTS_STATUS.md
 logs/         example agent trajectories
 tests/        pytest suite

@@ -10,7 +10,7 @@ Code first (Phases 0–5, Naveed leads), then the paper (Phase 6, Mubariz leads)
 | Phase | Dates | What | Done when | Status |
 |---|---|---|---|---|
 | 0 | Dec 21–22 | Remove every fake number | No hardcoded results left; repo cleaned up | **Done** |
-| 1 | Dec 23–27 | Make the LLM actually decide | Real model runs end to end and every call is logged | To do |
+| 1 | Dec 23–27 | Make the LLM actually decide | Real model runs end to end and every call is logged | **Done** (code); full run pending on Kaggle |
 | 2 | Dec 28–30 | Real Alibaba data | Test scenarios built from the real trace | To do |
 | 3 | Dec 30–Jan 4 | kind cluster + real OPA | Plans run on a real cluster, checked by the `opa` binary | To do |
 | 4 | Jan 2–6 | Attack suite we did not write | Sanitizer compared with a plain regex baseline on a public dataset | To do |
@@ -30,17 +30,20 @@ Code first (Phases 0–5, Naveed leads), then the paper (Phase 6, Mubariz leads)
 - [x] Use one success rule for all systems; sanitizer detection counts only sanitizer blocks.
 - [x] Add LICENSE, rewrite README with an honest status section, write results/RESULTS_STATUS.md.
 
-## Phase 1: Make the LLM actually decide
-- Decide the model and budget first (≈100 scenarios × 5 configs × 5 seeds × ~6 calls ≈ 15k calls).
-  The paper names whichever model is used.
-- IntentAgent: LLM returns the goal as JSON; invalid output counts as a failure (no silent regex fallback).
-- PlanningAgent: LLM sees the cluster state and chooses the node.
-- Critic: AgentEdge uses the LLM critic; GuardEdge runs OPA first, then the LLM critic.
-- Single-agent baseline: one real LLM call does everything.
-- Log every prompt, response and token count to JSONL; cache responses so re-runs reproduce.
-- Mock only for unit tests; experiments refuse to run with it.
-- Check the AgentEdge paper for its loop cap and setup (currently assumed 10).
-- Decide whether deadlock on infeasible tasks (correct refusal via the loop cap) should count in the deadlock rate.
+## Phase 1: Make the LLM actually decide (code done)
+- [x] Model and compute: the full run is several thousand calls, too many for the Gemini free tier
+      (500/day) and too heavy for a local laptop. Decision: run an open model with Ollama on a free
+      Kaggle GPU (`notebooks/kaggle_run.ipynb`, default `qwen2.5:7b-instruct`). The paper names that exact model.
+- [x] IntentAgent: LLM returns the goal as JSON; invalid output fails the episode (no regex fallback).
+- [x] PlanningAgent: LLM sees the cluster state and chooses the node, or refuses.
+- [x] Critic: the LLM critic decides; with the OPA guard on, OPA rejections happen first without an LLM call.
+- [x] Single-agent baseline: one real LLM call decides everything.
+- [x] Every prompt, reply, token count and latency logged to `logs/llm_calls/<run_id>.jsonl`; replies cached.
+- [x] Mock only for unit tests; mock experiment runs go to `results_mock/`, never `results/`.
+- [x] Live end-to-end check with Gemini on one scenario (3 calls, LLM chose the node).
+- [ ] Smoke test and full run on Kaggle; commit results and attach logs/cache to a release.
+- [ ] Check the AgentEdge paper for its loop cap and setup (currently assumed 10). (Mubariz)
+- [ ] Decide whether a loop-cap stop on an infeasible task should count as a deadlock.
 
 ## Phase 2: Real data
 - Sample Alibaba clusterdata v2018 (container and batch task tables); script the conversion; document sampling.

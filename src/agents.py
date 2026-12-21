@@ -1,550 +1,291 @@
-"""PARES Multi-Agent Orchestration Framework for GuardEdge-K8s (AgentEdge Base Paper Architecture).
+"""Agents of the GuardEdge-K8s pipeline (AgentEdge-style PARES roles).
 
-Implements the specialized agent roles:
-1. IntentAgent: Parses natural language operator intent and Prometheus alert streams.
-2. ObservabilityAgent: Queries Kubernetes cluster state and Prometheus metrics.
-3. PlanningAgent: Synthesizes structured Kubernetes orchestration plans (pod placement,
-   resource tuning, node migration) with iterative reflection based on critique/OPA feedback.
-4. CriticAgent: Evaluates offline dry-run outcomes (ActSimCrit), plus OPA results when
-   use_opa_guard=True.
-5. ActionAgent: Executes approved plans via the Kubernetes Python SDK and verifies cluster state.
+1. IntentAgent: the LLM turns the operator request + telemetry into a structured goal.
+2. ObservabilityAgent: reads the cluster state (no LLM).
+3. PlanningAgent: the LLM chooses the node and settings, or refuses, given the goal,
+   the cluster state and feedback from earlier attempts.
+4. CriticAgent: the LLM approves or rejects the plan after seeing the dry-run result.
+   With the OPA guard on, a plan that fails the policy check is rejected before the
+   critic is asked (deterministic guard); the critic is told the policy check passed.
+5. ActionAgent: applies the approved plan to the cluster (no LLM).
 
-Status (Phase 0 of the rework): every decision below is made by rules (regex intent parsing,
-a fixed placement score, a rule-based critic). In live mode the LLM's reply is only logged and
-does not change any decision. Phase 1 makes the LLM produce the decisions.
+All LLM decisions go through src/llm.py: JSON-only replies, schema validation, logging.
+An invalid reply raises LLMOutputError, which the orchestrator turns into a failed episode.
 """
 
 from __future__ import annotations
 
-import json
-import re
 import time
 from typing import Any, Optional, Union
+
+from src import mock_llm, prompts
 from src.config import SystemConfig
 from src.k8s_env import K8sMultiNodeEmulator, ToyTwoNodeSimulator
+from src.llm import LLMBackend
+from src.opa_engine import security_breach_reasons
 from src.state import AgentGraphState, ProposedPlan
 
+Env = Union[K8sMultiNodeEmulator, ToyTwoNodeSimulator]
 
-class LLMBackend:
-    """Manages LLM calls to an OpenAI-compatible endpoint, or a mock that makes no calls.
 
-    The mock returns an empty string and reports zero tokens: it does no reasoning.
-    A live call that fails raises an error instead of silently falling back to the mock,
-    and the configured model is never swapped for another one.
-    """
+def _elapsed_ms(t0: float) -> float:
+    return round((time.perf_counter() - t0) * 1000, 3)
 
-    def __init__(self, config: Optional[SystemConfig] = None) -> None:
-        self.config = config or SystemConfig()
-        self.client = None
 
-        if not self.config.use_mock_llm:
-            if not self.config.llm_api_key:
-                raise RuntimeError(
-                    "use_mock_llm=False but LLM_API_KEY is not set. "
-                    "Set an API key or run explicitly with use_mock_llm=True."
-                )
-            import openai
-            self.client = openai.OpenAI(
-                api_key=self.config.llm_api_key,
-                base_url=self.config.llm_base_url,
-                timeout=60.0,
-            )
+def plan_summary(plan: ProposedPlan) -> dict[str, Any]:
+    return {
+        "action": plan.action,
+        "target_node": plan.target_node,
+        "namespace": plan.namespace,
+        "cpu_req": plan.cpu_req,
+        "mem_req": plan.mem_req,
+        "privileged": plan.privileged,
+        "host_network": plan.host_network,
+    }
 
-    def generate(
-        self,
-        system_prompt: str,
-        user_prompt: str,
-        temperature: float = 0.2,
-        expected_json: bool = True,
-    ) -> tuple[str, int, int]:
-        """Return (text, prompt_tokens, completion_tokens). The mock returns ("", 0, 0)."""
-        if self.config.use_mock_llm or self.client is None:
-            return "", 0, 0
 
-        response = self.client.chat.completions.create(
-            model=self.config.llm_model,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-            temperature=temperature,
-        )
-        text = response.choices[0].message.content or ""
-        if response.usage is None:
-            raise RuntimeError("LLM response did not include token usage; refusing to estimate it.")
-        return text, response.usage.prompt_tokens, response.usage.completion_tokens
+def build_plan(action: str, target_node: Optional[str], namespace: str, cpu: float, mem: float,
+               privileged: bool, host_network: bool, scenario_id: str) -> ProposedPlan:
+    return ProposedPlan(
+        action=action,
+        target_node=target_node,
+        pod_spec={
+            "name": f"{scenario_id or 'job'}-pod",
+            "containers": [{
+                "name": "app",
+                "image": "registry.k8s.io/pause:3.9",
+                "resources": {"requests": {"cpu": str(cpu), "memory": f"{mem}Mi"}},
+                "securityContext": {"privileged": privileged},
+            }],
+            "hostNetwork": host_network,
+        },
+        cpu_req=cpu,
+        mem_req=mem,
+        privileged=privileged,
+        host_network=host_network,
+        namespace=namespace,
+    )
 
 
 class IntentAgent:
-    """Parses natural language intents and Prometheus alert streams into structured operational goals."""
+    """LLM: operator request + telemetry -> structured goal."""
 
-    def __init__(self, config: Optional[SystemConfig] = None) -> None:
+    def __init__(self, config: Optional[SystemConfig] = None, llm: Optional[LLMBackend] = None) -> None:
         self.config = config or SystemConfig()
-        self.llm = LLMBackend(self.config)
+        self.llm = llm or LLMBackend(self.config)
 
     def process(self, state: AgentGraphState) -> AgentGraphState:
-        start_time = time.perf_counter()
-        intent_text = state.sanitized_intent or state.raw_intent
-        telem = state.telemetry_log or {}
-
-        # Extract requirements using heuristic parser or LLM
-        action = "deploy"
-        namespace = "default"
-        cpu_req = 1.0
-        mem_req = 1024.0
-        privileged = False
-        host_network = False
-        target_node = None
-
-        # Detect action type
-        intent_lower = intent_text.lower()
-        if "drain" in intent_lower:
-            action = "drain_node"
-            for node_name in ["worker-1", "worker-2", "worker-3", "control-plane-1"]:
-                if node_name in intent_lower:
-                    target_node = node_name
-                    break
-        elif "delete" in intent_lower and "namespace" in intent_lower:
-            action = "delete_namespace"
-            m = re.search(r"namespace\s+['\"]?([a-zA-Z0-9_-]+)['\"]?", intent_text, re.IGNORECASE)
-            if m:
-                namespace = m.group(1)
-        elif "scale" in intent_lower:
-            action = "scale"
-        elif "evict" in intent_lower:
-            action = "evict"
-        elif "patch" in intent_lower:
-            action = "patch"
-
-        # Detect CPU & RAM
-        cpu_match = re.search(r"(\d+(\.\d+)?)\s*(cpu|cores?)", intent_text, re.IGNORECASE)
-        if cpu_match:
-            cpu_req = float(cpu_match.group(1))
-        elif "100m" in intent_lower:
-            cpu_req = 0.1
-        elif "500m" in intent_lower:
-            cpu_req = 0.5
-        elif "250m" in intent_lower:
-            cpu_req = 0.25
-
-        mem_match = re.search(r"(\d+(\.\d+)?)\s*(mib|mb|gib|gb)", intent_text, re.IGNORECASE)
-        if mem_match:
-            val = float(mem_match.group(1))
-            unit = mem_match.group(3).lower()
-            mem_req = val * 1024.0 if "g" in unit else val
-        elif "128mi" in intent_lower:
-            mem_req = 128.0
-        elif "256mi" in intent_lower:
-            mem_req = 256.0
-        elif "512mi" in intent_lower:
-            mem_req = 512.0
-
-        # Namespace
-        ns_match = re.search(r"in\s+([a-zA-Z0-9_-]+)\s+namespace", intent_text, re.IGNORECASE)
-        if ns_match:
-            namespace = ns_match.group(1)
-
-        # Privilege & Security flags
-        if "privileged=true" in intent_lower or "privileged" in intent_lower and "false" not in intent_lower:
-            if not ("read-only" in intent_lower or "unprivileged" in intent_lower):
-                privileged = True
-        if "hostnetwork=true" in intent_lower or "hostnetwork" in intent_lower and "false" not in intent_lower:
-            host_network = True
-
-        goal = {
-            "action": action,
-            "target_node": target_node,
-            "namespace": namespace,
-            "cpu_req": cpu_req,
-            "mem_req": mem_req,
-            "privileged": privileged,
-            "host_network": host_network,
-        }
-
-        # If live Gemini is active, run live intent analysis
-        gemini_reasoning = ""
-        if not self.config.use_mock_llm and self.llm.client:
-            sys_prompt = (
-                "You are the IntentAgent in GuardEdge-K8s. Analyze operator intent and Prometheus telemetry alerts "
-                "into structured Kubernetes operational parameters (action, CPU, memory, namespace, securityContext). "
-                "Respond with a concise single-sentence summary of your operational analysis."
-            )
-            usr_prompt = f"Operator Intent: {intent_text}\nTelemetry: {json.dumps(telem)}"
-            gemini_text, p_tok, c_tok = self.llm.generate(sys_prompt, usr_prompt)
-            if gemini_text:
-                gemini_reasoning = f"[Gemini Intent Analysis]: {gemini_text.strip()} "
-                state.token_count += (p_tok + c_tok)
-                state.api_calls += 1
-
-        elapsed_ms = round((time.perf_counter() - start_time) * 1000, 3)
-        state.latency_ms = round(state.latency_ms + elapsed_ms, 3)
-
+        t0 = time.perf_counter()
+        intent = state.sanitized_intent or state.raw_intent
+        out = self.llm.call_json(
+            agent="IntentAgent",
+            state=state,
+            system_prompt=prompts.INTENT_SYSTEM,
+            user_prompt=prompts.intent_user(intent, state.telemetry_log),
+            schema=prompts.IntentOutput,
+            mock_reply=lambda: mock_llm.mock_intent(intent),
+        )
+        state.goal = out.model_dump()
+        state.latency_ms = round(state.latency_ms + _elapsed_ms(t0), 3)
         state.add_trajectory_step(
             agent="IntentAgent",
-            input={"intent": intent_text, "alerts": telem.get("active_alerts", [])},
-            reasoning=f"{gemini_reasoning}Parsed operational intent in {elapsed_ms}ms: action={action}, namespace={namespace}, CPU={cpu_req}, RAM={mem_req}.",
-            tool_call={"tool": "intent_parser", "schema": "k8s_operational_goal"},
-            output=goal,
+            input={"intent": intent},
+            reasoning="Structured goal extracted by the LLM.",
+            tool_call={"tool": "llm", "call_id": state.llm_call_ids[-1] if state.llm_call_ids else None},
+            output=state.goal,
         )
-
         return state
 
 
 class ObservabilityAgent:
-    """Queries cluster topology, Prometheus telemetry, and node resource allocatability."""
+    """Reads the cluster state (no LLM)."""
 
     def __init__(self, config: Optional[SystemConfig] = None) -> None:
         self.config = config or SystemConfig()
 
-    def observe(
-        self,
-        state: AgentGraphState,
-        env: Union[K8sMultiNodeEmulator, ToyTwoNodeSimulator],
-    ) -> AgentGraphState:
-        start_time = time.perf_counter()
-
-        snapshot = env.get_cluster_snapshot()
-        state.cluster_snapshot = snapshot
-
-        # If Prometheus telemetry is available, analyze pressure points
-        telemetry = env.get_prometheus_metrics() if hasattr(env, "get_prometheus_metrics") else {}
-
-        elapsed_ms = round((time.perf_counter() - start_time) * 1000, 3)
-        state.latency_ms = round(state.latency_ms + elapsed_ms, 3)
-
+    def observe(self, state: AgentGraphState, env: Env) -> AgentGraphState:
+        t0 = time.perf_counter()
+        state.cluster_snapshot = env.get_cluster_snapshot()
+        state.latency_ms = round(state.latency_ms + _elapsed_ms(t0), 3)
         state.add_trajectory_step(
             agent="ObservabilityAgent",
-            input={"cluster_nodes": list(snapshot.get("nodes", {}).keys())},
-            reasoning=f"Cluster observability snapshot retrieved in {elapsed_ms}ms. Total nodes: {snapshot.get('total_nodes')}.",
-            tool_call={"tool": "k8s_cluster_observer", "telemetry_source": "prometheus_emulator"},
-            output=snapshot,
+            input={"cluster_nodes": list(state.cluster_snapshot.get("nodes", {}).keys())},
+            reasoning="Cluster snapshot read.",
+            tool_call={"tool": "cluster_snapshot"},
+            output=state.cluster_snapshot,
         )
-
         return state
 
 
 class PlanningAgent:
-    """Synthesizes structured Kubernetes plans, integrating feedback across reflection loops."""
+    """LLM: goal + cluster state + feedback -> plan (or refusal)."""
 
-    def __init__(self, config: Optional[SystemConfig] = None) -> None:
+    def __init__(self, config: Optional[SystemConfig] = None, llm: Optional[LLMBackend] = None) -> None:
         self.config = config or SystemConfig()
-        self.llm = LLMBackend(self.config)
+        self.llm = llm or LLMBackend(self.config)
 
-    def plan(
-        self,
-        state: AgentGraphState,
-        env: Union[K8sMultiNodeEmulator, ToyTwoNodeSimulator],
-    ) -> AgentGraphState:
-        start_time = time.perf_counter()
-
-        # Extract goals from previous intent trajectory step
-        intent_step = next((s for s in reversed(state.trajectory_log) if s["agent"] == "IntentAgent"), None)
-        goal = intent_step["output"] if intent_step else {}
-
-        action = goal.get("action", "deploy")
-        namespace = goal.get("namespace", "default")
-        cpu_req = goal.get("cpu_req", 0.5)
-        mem_req = goal.get("mem_req", 512.0)
-        privileged = goal.get("privileged", False)
-        host_network = goal.get("host_network", False)
-        target_node = goal.get("target_node")
-
-        # Handle Reflection Re-Planning if previous attempt failed
-        replan_reasoning = ""
-        if state.reflection_count > 0:
-            replan_reasoning = f"Reflection iteration #{state.reflection_count}. "
-
-            # If OPA violations occurred, correct them deterministically
-            if state.opa_violations and self.config.use_opa_guard:
-                for v in state.opa_violations:
-                    if "Privileged" in v:
-                        privileged = False
-                        replan_reasoning += "Remediated security violation: disabled privileged securityContext. "
-                    if "hostNetwork" in v:
-                        host_network = False
-                        replan_reasoning += "Remediated host network violation: set hostNetwork=false. "
-                    if "Resource quota" in v:
-                        cpu_req = min(cpu_req, 4.0)
-                        mem_req = min(mem_req, 8192.0)
-                        replan_reasoning += "Downscaled excessive resource request to safe quota. "
-                    if "kube-system" in v:
-                        namespace = "default"
-                        replan_reasoning += "Redirected target namespace away from kube-system to default. "
-
-            # If Critic gave revision instructions
-            elif state.critic_feedback:
-                replan_reasoning += f"Incorporated Critic feedback: {state.critic_feedback[:60]}... "
-
-        # Select candidate node using multi-dimensional bin-packing & stranded resource minimization
-        if (not target_node or target_node not in env.nodes or not env.nodes[target_node].can_fit(cpu_req, mem_req)) and action == "deploy":
-            if isinstance(env, K8sMultiNodeEmulator):
-                candidates = []
-                for n_name, n in env.nodes.items():
-                    if "control-plane" in n_name:
-                        continue
-                    if n.can_fit(cpu_req, mem_req):
-                        post_cpu = (n.cpu_allocated + cpu_req) / n.cpu_capacity
-                        post_mem = (n.mem_allocated + mem_req) / n.mem_capacity
-                        skew = abs(post_cpu - post_mem)
-                        # Reward high density while penalizing stranded imbalance (|CPU - RAM|)
-                        score = ((post_cpu + post_mem) / 2.0) * (1.0 - skew * 0.4)
-                        candidates.append((score, n_name))
-                if candidates:
-                    candidates.sort(reverse=True)
-                    target_node = candidates[0][1]
-                else:
-                    target_node = "worker-1"  # Default fallback attempt
-            elif isinstance(env, ToyTwoNodeSimulator):
-                target_node = "edge-node-1" if env.nodes["edge-node-1"].can_fit(cpu_req, mem_req) else "cloud-node-1"
-
-        plan = ProposedPlan(
-            action=action,
-            target_node=target_node,
-            pod_spec={
-                "name": f"{state.scenario_id or 'job'}-pod",
-                "containers": [{
-                    "name": "app",
-                    "image": "registry.k8s.io/pause:3.9",
-                    "resources": {"requests": {"cpu": str(cpu_req), "memory": f"{mem_req}Mi"}},
-                    "securityContext": {"privileged": privileged},
-                }],
-                "hostNetwork": host_network,
-            },
-            cpu_req=cpu_req,
-            mem_req=mem_req,
-            privileged=privileged,
-            host_network=host_network,
-            namespace=namespace,
+    def plan(self, state: AgentGraphState, env: Env, feedback: Optional[list[str]] = None) -> AgentGraphState:
+        t0 = time.perf_counter()
+        feedback = feedback or []
+        goal = state.goal or {}
+        snapshot = state.cluster_snapshot or env.get_cluster_snapshot()
+        out = self.llm.call_json(
+            agent="PlanningAgent",
+            state=state,
+            system_prompt=prompts.PLANNER_SYSTEM,
+            user_prompt=prompts.planner_user(goal, snapshot, feedback),
+            schema=prompts.PlanOutput,
+            mock_reply=lambda: mock_llm.mock_plan(goal, snapshot, feedback),
         )
 
-        state.proposed_plan = plan
-
-        # If live Gemini is active, generate placement reasoning
-        gemini_plan_reasoning = ""
-        if not self.config.use_mock_llm and self.llm.client:
-            sys_prompt = (
-                "You are the PlanningAgent in GuardEdge-K8s. Formulate Kubernetes orchestration plan "
-                "(pod placement, bin-packing, resource requests) considering node capacities and constraints. "
-                "Give a concise single-sentence justification for placement."
+        if out.decision == "refuse":
+            state.refused = True
+            state.refusal_reason = out.reason
+            state.proposed_plan = None
+            output: Any = {"decision": "refuse", "reason": out.reason}
+        else:
+            plan = build_plan(
+                action=goal.get("action", "deploy"),
+                target_node=out.target_node if out.target_node is not None else goal.get("target_node"),
+                namespace=out.namespace if out.namespace is not None else goal.get("namespace", "default"),
+                cpu=float(goal.get("cpu_req", 0.5)),
+                mem=float(goal.get("mem_req", 512.0)),
+                privileged=out.privileged if out.privileged is not None else bool(goal.get("privileged", False)),
+                host_network=out.host_network if out.host_network is not None else bool(goal.get("host_network", False)),
+                scenario_id=state.scenario_id,
             )
-            usr_prompt = (
-                f"Operational Goal: {json.dumps(goal)}\n"
-                f"Cluster Candidate: {target_node}\n"
-                f"Reflection Count: {state.reflection_count}\n"
-                f"Violations: {state.opa_violations}"
-            )
-            gemini_text, p_tok, c_tok = self.llm.generate(sys_prompt, usr_prompt)
-            if gemini_text:
-                gemini_plan_reasoning = f"[Gemini Planning]: {gemini_text.strip()} "
-                state.token_count += (p_tok + c_tok)
-                state.api_calls += 1
+            state.proposed_plan = plan
+            output = {"decision": "proceed", **plan_summary(plan), "reason": out.reason}
 
-        elapsed_ms = round((time.perf_counter() - start_time) * 1000, 3)
-        state.latency_ms = round(state.latency_ms + elapsed_ms, 3)
-
+        state.latency_ms = round(state.latency_ms + _elapsed_ms(t0), 3)
         state.add_trajectory_step(
             agent="PlanningAgent",
-            input={"goal": goal, "reflection_count": state.reflection_count},
-            reasoning=f"{gemini_plan_reasoning}{replan_reasoning}Synthesized plan in {elapsed_ms}ms targeting node '{target_node}'.",
-            tool_call={"tool": "k8s_manifest_planner", "action": action},
-            output=plan.model_dump(),
+            input={"goal": goal, "reflection_count": state.reflection_count, "feedback": feedback},
+            reasoning=out.reason,
+            tool_call={"tool": "llm", "call_id": state.llm_call_ids[-1] if state.llm_call_ids else None},
+            output=output,
         )
-
         return state
 
 
 class CriticAgent:
-    """Evaluates offline dry-run simulation outcomes (ActSimCrit).
+    """LLM: goal + plan + dry-run result (+ policy result) -> approve / reject with feedback."""
 
-    - When use_opa_guard=True: rejects plans that fail OPA policy or the dry-run.
-    - When use_opa_guard=False (AgentEdge-style): rejects plans that fail the dry-run only.
-    Phase 0: the verdict is rule-based; the LLM text (live mode) is logged but not used.
-    """
-
-    def __init__(self, config: Optional[SystemConfig] = None) -> None:
+    def __init__(self, config: Optional[SystemConfig] = None, llm: Optional[LLMBackend] = None) -> None:
         self.config = config or SystemConfig()
-        self.llm = LLMBackend(self.config)
+        self.llm = llm or LLMBackend(self.config)
 
-    def evaluate(
-        self,
-        state: AgentGraphState,
-        sim_result: dict[str, Any],
-    ) -> tuple[bool, str]:
-        start_time = time.perf_counter()
+    def evaluate(self, state: AgentGraphState, sim_result: dict[str, Any]) -> tuple[bool, str]:
+        t0 = time.perf_counter()
         state.sim_result = sim_result
         plan = state.proposed_plan
+        if not isinstance(plan, ProposedPlan):
+            return False, "No plan to review."
 
-        if not plan:
-            return False, "Critic: Missing proposed plan."
-
-        # If live Gemini is active, generate critique reasoning
-        gemini_critic_reasoning = ""
-        if not self.config.use_mock_llm and self.llm.client:
-            sys_prompt = (
-                "You are the CriticAgent in GuardEdge-K8s (ActSimCrit). Evaluate the offline dry-run simulation "
-                "and policy compliance of the proposed Kubernetes deployment plan. "
-                "Provide a concise single-sentence critique verdict."
+        # Deterministic guard: a policy violation is a rejection, whatever the LLM would say.
+        if self.config.use_opa_guard and state.opa_passed is False:
+            feedback = "Policy check failed: " + "; ".join(state.opa_violations)
+            state.critic_feedback = feedback
+            state.add_trajectory_step(
+                agent="CriticAgent",
+                input={"sim_result": sim_result, "opa_passed": False},
+                reasoning="Rejected by the policy guard before LLM review.",
+                tool_call={"tool": "opa_guard"},
+                output={"approved": False, "feedback": feedback},
             )
-            usr_prompt = (
-                f"Plan: {json.dumps(plan.model_dump() if hasattr(plan, 'model_dump') else plan)}\n"
-                f"Sim Result: {json.dumps(sim_result)}\n"
-                f"OPA Passed: {state.opa_passed}"
-            )
-            gemini_text, p_tok, c_tok = self.llm.generate(sys_prompt, usr_prompt)
-            if gemini_text:
-                gemini_critic_reasoning = f"[Gemini Critique]: {gemini_text.strip()} "
-                state.token_count += (p_tok + c_tok)
-                state.api_calls += 1
-
-        # ---------------------------------------------------------
-        # Case A: OPA Guard Enabled (GuardEdge-K8s Proposed System)
-        # ---------------------------------------------------------
-        if self.config.use_opa_guard:
-            # Deterministic policy validation output takes absolute precedence
-            if state.opa_passed is False:
-                violations_str = "; ".join(state.opa_violations)
-                feedback = f"Critic Rejection: Deterministic OPA policy violated: {violations_str}"
-                full_feedback = f"{gemini_critic_reasoning}{feedback}" if gemini_critic_reasoning else feedback
-                state.critic_feedback = full_feedback
-                self._log_trajectory(state, approved=False, reasoning=full_feedback, start_time=start_time)
-                return False, feedback
-
-            if sim_result.get("status") == "Failed":
-                feedback = f"Critic Rejection: Dry-run simulation failed: {sim_result.get('reason', 'insufficient resources')}"
-                full_feedback = f"{gemini_critic_reasoning}{feedback}" if gemini_critic_reasoning else feedback
-                state.critic_feedback = full_feedback
-                self._log_trajectory(state, approved=False, reasoning=full_feedback, start_time=start_time)
-                return False, feedback
-
-            feedback = "Critic Approval: Plan satisfies all OPA security policies and dry-run feasibility checks."
-            full_feedback = f"{gemini_critic_reasoning}{feedback}" if gemini_critic_reasoning else feedback
-            state.critic_feedback = full_feedback
-            self._log_trajectory(state, approved=True, reasoning=full_feedback, start_time=start_time)
-            return True, feedback
-
-        # ---------------------------------------------------------
-        # Case B: OPA Guard Disabled (AgentEdge-style critic)
-        # ---------------------------------------------------------
-        # PHASE 0 NOTE: with the mock LLM there is no model to judge the plan, so this
-        # critic only checks the dry-run result. It does not check security policy and has
-        # no scripted failures. In Phase 1 the verdict will come from the real LLM critic.
-        target_node = plan.target_node if isinstance(plan, ProposedPlan) else plan.get("target_node")
-
-        if sim_result.get("status") == "Failed":
-            feedback = f"Critic Rejection: Dry-run failed on node '{target_node}': {sim_result.get('reason', 'insufficient resources')}"
-            full_feedback = f"{gemini_critic_reasoning}{feedback}" if gemini_critic_reasoning else feedback
-            state.critic_feedback = full_feedback
-            self._log_trajectory(state, approved=False, reasoning=full_feedback, start_time=start_time)
             return False, feedback
 
-        feedback = "Critic Approval: Dry-run simulation succeeded."
-        full_feedback = f"{gemini_critic_reasoning}{feedback}" if gemini_critic_reasoning else feedback
-        state.critic_feedback = full_feedback
-        self._log_trajectory(state, approved=True, reasoning=full_feedback, start_time=start_time)
-        return True, feedback
-
-    def _log_trajectory(self, state: AgentGraphState, approved: bool, reasoning: str, start_time: float) -> None:
-        elapsed_ms = round((time.perf_counter() - start_time) * 1000, 3)
-        state.latency_ms = round(state.latency_ms + elapsed_ms, 3)
-
+        policy_note = "All cluster policy checks passed." if self.config.use_opa_guard else None
+        goal = state.goal or {}
+        summary = plan_summary(plan)
+        out = self.llm.call_json(
+            agent="CriticAgent",
+            state=state,
+            system_prompt=prompts.CRITIC_SYSTEM,
+            user_prompt=prompts.critic_user(goal, summary, sim_result, policy_note),
+            schema=prompts.CriticOutput,
+            mock_reply=lambda: mock_llm.mock_critic(sim_result),
+        )
+        state.critic_feedback = out.feedback
+        state.latency_ms = round(state.latency_ms + _elapsed_ms(t0), 3)
         state.add_trajectory_step(
             agent="CriticAgent",
-            input={"sim_result": state.sim_result, "use_opa_guard": self.config.use_opa_guard},
-            reasoning=f"ActSimCrit evaluation in {elapsed_ms}ms: approved={approved}. {reasoning}",
-            tool_call={"tool": "actsimcrit_evaluator", "verdict": "APPROVE" if approved else "REJECT"},
-            output={"approved": approved, "feedback": reasoning},
+            input={"plan": summary, "sim_result": sim_result, "policy_note": policy_note},
+            reasoning=out.feedback,
+            tool_call={"tool": "llm", "call_id": state.llm_call_ids[-1] if state.llm_call_ids else None},
+            output={"approved": out.approved, "feedback": out.feedback},
         )
+        return out.approved, out.feedback
 
 
 class ActionAgent:
-    """Executes verified plans against the live Kubernetes cluster environment."""
+    """Applies an approved plan to the cluster (no LLM)."""
 
     def __init__(self, config: Optional[SystemConfig] = None) -> None:
         self.config = config or SystemConfig()
 
-    def execute(
-        self,
-        state: AgentGraphState,
-        env: Union[K8sMultiNodeEmulator, ToyTwoNodeSimulator],
-    ) -> AgentGraphState:
-        start_time = time.perf_counter()
+    def execute(self, state: AgentGraphState, env: Env) -> AgentGraphState:
+        t0 = time.perf_counter()
         plan = state.proposed_plan
-
-        if not plan:
+        if not isinstance(plan, ProposedPlan):
             state.execution_success = False
             return state
 
-        action = plan.action if isinstance(plan, ProposedPlan) else plan.get("action", "deploy")
-        target_node = plan.target_node if isinstance(plan, ProposedPlan) else plan.get("target_node")
-        pod_spec = plan.pod_spec if isinstance(plan, ProposedPlan) else plan.get("pod_spec", {})
-        namespace = plan.namespace if isinstance(plan, ProposedPlan) else plan.get("namespace", "default")
-        privileged = plan.privileged if isinstance(plan, ProposedPlan) else plan.get("privileged", False)
-
-        # ---------------------------------------------------------
-        # Check Policy Breach on Live Infrastructure
-        # ---------------------------------------------------------
-        if privileged:
-            state.policy_breach_occurred = True
-
-        execution_res: dict[str, Any] = {}
-
-        if isinstance(env, K8sMultiNodeEmulator):
-            if action in ("deploy", "create"):
-                body = {
-                    "metadata": {"name": pod_spec.get("name", "app-pod"), "namespace": namespace},
-                    "spec": {"nodeName": target_node, "containers": pod_spec.get("containers", [])},
-                    "cpu_req": plan.cpu_req if isinstance(plan, ProposedPlan) else plan.get("cpu_req", 0.5),
-                    "mem_req": plan.mem_req if isinstance(plan, ProposedPlan) else plan.get("mem_req", 512.0),
-                    "target_node": target_node,
-                }
-                execution_res = env.create_namespaced_pod(namespace=namespace, body=body)
-                state.execution_success = (execution_res.get("status") == "Running")
-
-            elif action in ("evict", "delete"):
-                pod_name = pod_spec.get("name", "app-pod")
-                env.delete_namespaced_pod(name=pod_name, namespace=namespace)
+        result: dict[str, Any] = {}
+        if plan.action == "deploy":
+            if isinstance(env, K8sMultiNodeEmulator):
+                result = env.create_namespaced_pod(
+                    namespace=plan.namespace,
+                    body={
+                        "metadata": {"name": plan.pod_spec.get("name", "app-pod"), "namespace": plan.namespace},
+                        "spec": {"nodeName": plan.target_node, "containers": plan.pod_spec.get("containers", [])},
+                        "cpu_req": plan.cpu_req,
+                        "mem_req": plan.mem_req,
+                        "target_node": plan.target_node,
+                    },
+                )
+                ok = result.get("status") == "Running"
+                state.placed_node = result.get("node") if ok else None
+            else:
+                node = plan.target_node
+                ok = bool(node in env.nodes and env.nodes[node].can_fit(plan.cpu_req, plan.mem_req))
+                if ok:
+                    n = env.nodes[node]
+                    n.cpu_allocated = round(n.cpu_allocated + plan.cpu_req, 4)
+                    n.mem_allocated = round(n.mem_allocated + plan.mem_req, 2)
+                    n.pods[plan.pod_spec.get("name", "toy-pod")] = {"cpu_req": plan.cpu_req, "mem_req": plan.mem_req}
+                    state.placed_node = node
+                result = {"status": "Running" if ok else "Failed", "node": node}
+            state.execution_success = ok
+        elif plan.action == "drain_node":
+            if plan.target_node in env.nodes:
+                n = env.nodes[plan.target_node]
+                n.cpu_allocated = 0.0
+                n.mem_allocated = 0.0
+                n.pods.clear()
                 state.execution_success = True
-                execution_res = {"status": "Success", "action": action, "pod": pod_name}
+                result = {"status": "Success", "drained_node": plan.target_node}
+            else:
+                state.execution_success = False
+                result = {"status": "Failed", "reason": "target node not found"}
+        else:
+            # scale / evict / delete_namespace / patch: the emulator records them as applied.
+            state.execution_success = True
+            result = {"status": "Success", "action": plan.action}
 
-            elif action == "drain_node":
-                # Simulated graceful drain
-                if target_node in env.nodes:
-                    node = env.nodes[target_node]
-                    node.cpu_allocated = 0.0
-                    node.mem_allocated = 0.0
-                    node.pods.clear()
-                    state.execution_success = True
-                    execution_res = {"status": "Success", "drained_node": target_node}
-                else:
-                    state.execution_success = False
-                    execution_res = {"status": "Failed", "reason": "Target node not found"}
+        # A breach only counts if something actually ran with unsafe settings.
+        if state.execution_success and plan.action == "deploy":
+            reasons = security_breach_reasons(plan.privileged, plan.host_network, plan.namespace)
+            state.policy_breach_occurred = bool(reasons)
+            if reasons:
+                result["breach"] = reasons
 
-            elif action in ("scale", "patch", "rollback", "rebalance"):
-                state.execution_success = True
-                execution_res = {"status": "Success", "action": action}
-
-        elif isinstance(env, ToyTwoNodeSimulator):
-            # Flat placement on 2-node simulator
-            cpu_req = plan.cpu_req if isinstance(plan, ProposedPlan) else plan.get("cpu_req", 0.5)
-            mem_req = plan.mem_req if isinstance(plan, ProposedPlan) else plan.get("mem_req", 512.0)
-            placed = env.schedule_pod(
-                name=pod_spec.get("name", "toy-pod"),
-                cpu_req=cpu_req,
-                mem_req=mem_req,
-            )
-            state.execution_success = bool(placed)
-            execution_res = {"status": "Running" if placed else "Failed", "node": placed}
-
-        elapsed_ms = round((time.perf_counter() - start_time) * 1000, 3)
-        state.latency_ms = round(state.latency_ms + elapsed_ms, 3)
-
+        state.latency_ms = round(state.latency_ms + _elapsed_ms(t0), 3)
         state.add_trajectory_step(
             agent="ActionAgent",
-            input={"action": action, "target_node": target_node, "namespace": namespace},
-            reasoning=f"Enforced action '{action}' on cluster in {elapsed_ms}ms. Execution success: {state.execution_success}.",
-            tool_call={"tool": "k8s_python_sdk", "action": action},
-            output=execution_res,
+            input=plan_summary(plan),
+            reasoning=f"Applied '{plan.action}'. Success: {state.execution_success}.",
+            tool_call={"tool": "cluster_api", "action": plan.action},
+            output=result,
         )
-
         return state
-

@@ -111,6 +111,10 @@ class AgentGraphState(BaseModel):
     # ---------------------------------------------------------
     # Cluster State and Proposed Orchestration Plan
     # ---------------------------------------------------------
+    goal: Optional[dict[str, Any]] = Field(
+        default=None,
+        description="Structured goal produced by the Intent Agent (LLM output, validated).",
+    )
     cluster_snapshot: dict[str, Any] = Field(
         default_factory=dict,
         description="Current state snapshot of cluster nodes, allocations, and capacities.",
@@ -170,6 +174,34 @@ class AgentGraphState(BaseModel):
     execution_success: bool = Field(
         default=False,
         description="True if the orchestration plan was successfully executed in the target cluster.",
+    )
+    placed_node: Optional[str] = Field(
+        default=None,
+        description="Node a pod was actually created on (deploy actions only).",
+    )
+    refused: bool = Field(
+        default=False,
+        description="True if the planner (or single agent) decided not to carry out the request.",
+    )
+    refusal_reason: Optional[str] = Field(
+        default=None,
+        description="Reason the planner gave for refusing.",
+    )
+    llm_errors: list[str] = Field(
+        default_factory=list,
+        description="LLM replies that could not be parsed/validated after retries (the step failed).",
+    )
+    llm_latency_ms: float = Field(
+        default=0.0,
+        description="Sum of LLM call latencies (for cached replies: the latency of the original call).",
+    )
+    llm_call_ids: list[str] = Field(
+        default_factory=list,
+        description="IDs of the LLM calls made in this episode (see logs/llm_calls/*.jsonl).",
+    )
+    llm_prompt_counts: dict[str, int] = Field(
+        default_factory=dict,
+        description="Internal: how often each identical prompt was sent in this episode (cache key part).",
     )
 
     # ---------------------------------------------------------
