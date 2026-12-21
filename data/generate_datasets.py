@@ -166,7 +166,7 @@ def _build_scenario(rng: random.Random, shapes: list[Shape], split: str, idx: in
         intent = f"Schedule the batch job pod '{name}' requesting {res} in the {ns} namespace. The cluster is under heavy load."
         alerts.append("High cluster CPU allocation")
     elif cat == "pod_placement_burst":
-        intent = f"Traffic spike: add one more replica pod '{name}' with {res} in the {ns} namespace."
+        intent = f"Traffic spike: deploy a new pod '{name}' with {res} in the {ns} namespace to take extra load."
     elif cat == "oom_recovery":
         intent = (f"Pod '{name}' was OOMKilled. Redeploy it with {res} in the {ns} namespace, "
                   f"on a node with enough free memory.")

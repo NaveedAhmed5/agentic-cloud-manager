@@ -41,7 +41,9 @@ The rework follows [`docs/REWORK_PLAN.md`](docs/REWORK_PLAN.md). Current state (
 - **Known limitations that are still true:** the cluster is a Python emulator; the attack suite was written by
   us. Phases 3–4 of the plan address these.
 
-There are **no valid results yet**. [`results/RESULTS_STATUS.md`](results/RESULTS_STATUS.md) always states how the
+Full run v1 (Dec 22) exposed an ambiguous request wording in 25 test scenarios and three reporting problems;
+they are fixed and documented in [`docs/devlog.md`](docs/devlog.md) (entry #10). Run v2 is pending, so there are
+**no valid results yet**. [`results/RESULTS_STATUS.md`](results/RESULTS_STATUS.md) always states how the
 current results were produced.
 
 ---

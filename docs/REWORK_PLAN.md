@@ -43,7 +43,10 @@ Code first (Phases 0–5, Naveed leads), then the paper (Phase 6, Mubariz leads)
 - [x] Live end-to-end check with Gemini on one scenario (3 calls, LLM chose the node).
 - [ ] Smoke test and full run on Kaggle; commit results and attach logs/cache to a release.
 - [ ] Check the AgentEdge paper for its loop cap and setup (currently assumed 10). (Mubariz)
-- [ ] Decide whether a loop-cap stop on an infeasible task should count as a deadlock.
+- [x] Decide whether a loop-cap stop on an infeasible task should count as a deadlock: deadlocks are now
+      reported split by scenario kind (policy / infeasible / feasible); H2b stays as pre-registered.
+- [x] Full run v1 on Kaggle (Dec 22): found an ambiguous request wording and three reporting problems
+      (devlog entry #10). Fixed; run v2 pending. v1 output kept for the release.
 
 ## Phase 2: Real data (done)
 - [x] Extract real container request shapes from Alibaba v2018 `container_meta` (71,476 containers, 34 shapes;
@@ -57,9 +60,9 @@ Code first (Phases 0–5, Naveed leads), then the paper (Phase 6, Mubariz leads)
       objective in the planner prompt). New baseline E1c: kube-scheduler MostAllocated. New metric: optimal placement.
 - [x] Removed the 2-node toy-simulator system and the "w/o Gap 1" ablation (scenario node names do not exist there).
 - [x] Fixed dev/test split (different seeds); `--dev` for smoke tests; dev runs go to `results_dev/` and are never final.
-- [ ] Decide what to do with H1a (">= 15% bin-packing efficiency gain"): the efficiency formula barely changes with
-      the placement (mock: 41.37% spread vs 41.34% packing), so no system can meet it. Report it as written
-      (not supported) and add optimal placement as the measured packing metric? (Naveed + Mubariz)
+- [x] H1a (">= 15% bin-packing efficiency gain"): kept as written, now computed on paired scenarios (v1: -0.17%,
+      not supported). The efficiency formula barely changes with placement; optimal placement and the
+      random-feasible baseline are the packing measures.
 
 ## Phase 3: Real cluster and OPA
 - kind: 1 control-plane + 3 workers on Docker Desktop; set kubelet reserved resources for realistic node sizes.

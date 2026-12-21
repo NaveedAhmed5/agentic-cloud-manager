@@ -43,3 +43,6 @@ tools/
 
 # Raw downloads (re-create with: python data/alibaba_v2018.py)
 data/raw/
+
+# Downloaded Kaggle output (analyse it outside the repo; final logs go in a release)
+guardedge_results*.zip

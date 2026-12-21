@@ -335,3 +335,56 @@ test (seed 42, 5 scenarios): 34 tests passed, `policy_engine: OPA (Version: 1.23
 - New baseline (kube-scheduler MostAllocated) and metric (optimal placement). `--dev` for smoke tests.
 - Open question: H1a cannot be met by any placement with the current efficiency formula (see REWORK_PLAN).
 
+---
+
+## Entry #10: 2026-12-22 — Full run v1 on Kaggle, problems found, fixes before run v2
+
+### Run v1
+Kaggle, qwen2.5:7b-instruct (Q4_K_M, 7.6B), real OPA v1.23.3, commit `3b9e4ba`, run id `20261221T202424Z`,
+100 test scenarios x seeds 42/43/44, with ablation. 37.9 min; 7,715 requests, 2,167 real model calls
+(the rest are identical requests answered from the run's cache), 0 invalid replies.
+The v1 output (results, call logs, cache) is kept unchanged as `guardedge_results_v1.zip` and will be
+attached to the final release.
+
+Headline v1 numbers (success / breach): kube-scheduler 85% / 15%; single agent 45.3% / 15%;
+AgentEdge-style 49.3% / 15%; GuardEdge 62.7% / 0%.
+
+### Problems found in v1 (all on our side)
+1. **Ambiguous request text (dataset).** The 25 pod-placement-burst requests said "add one more replica
+   pod ...". qwen2.5 read every one of them (150/150 intent calls) as a `scale` action, so every LLM
+   system scored 0% on that category while kube-scheduler scored 100%. Gemini 3.5 Flash Lite reads the
+   same dev requests as `deploy` (6/6), so the text is ambiguous rather than the model being wrong.
+   The failure was already visible on the dev set before the test run: in the Kaggle dev smoke test
+   (`results_smoke`, `dev_trace_007`) qwen also answered `scale` and all LLM systems failed. We missed
+   it because only the summary table was checked. Fix: "Traffic spike: deploy a new pod ... to take
+   extra load." Only those 25 test (and 6 dev) request texts change; clusters, pods and ground truth
+   are identical (checked by diffing the files).
+2. **Unpaired efficiency comparison (reporting).** H1a compared GuardEdge's efficiency, averaged over the
+   scenarios where GuardEdge placed a pod, with kube-scheduler's, averaged over all feasible scenarios.
+   v1 reported +20.84% ("Supported"). On the same 119 (seed, scenario) pairs the gain is -0.17%.
+   Fix: H1a is now computed on paired scenarios only.
+3. **Latency distorted by the cache (reporting).** Wall-clock time per scenario is near zero for cached
+   replies, so a system that runs after another one with the same prompts looks faster. v1 showed
+   GuardEdge at 4.8 s vs 13.9 s for AgentEdge-style, but the recorded model time was 14.7 s vs 14.4 s with
+   3.6 calls each: no real difference. Fix: latency = recorded model time of each call + OPA time;
+   wall-clock is kept per scenario only (`wall_clock_ms`).
+4. **Deadlock rate mixes outcomes (reporting).** GuardEdge's 17% deadlocks in v1 were 29 blocked
+   policy-violating requests (correct), 18 infeasible tasks where nothing ran (correct) and 4 lost
+   feasible tasks (1.3% of runs). Fix: deadlocks are reported split by scenario kind. H2b stays as
+   pre-registered; the feasible-only rate is reported separately and marked "defined after run v1".
+
+### Other v1 findings (not changed)
+- Placement quality is at chance level: among pods the LLM systems placed, 38-44% went to the optimal
+  node; a random feasible node would give about 42%. A random-feasible baseline (E1d) is added so this is
+  measured in the run, not computed by hand.
+- The planner refuses often (18-21% of runs), e.g. 29/45 node-pressure runs, although it never chose the
+  tainted node. The planner prompt allows refusing when a goal "should not be carried out". We do not
+  change prompts based on test results.
+- Ablation: the critic loop adds about 2 points of success (62.7% vs 60.7% without it); without the
+  sanitizer, attack success rises from 0% to 3.3% because OPA blocks most attacks. The attack suite is
+  still self-written (Phase 4).
+
+### Next
+Run v2 on Kaggle with the fixed wording and reporting; report v2, keep v1 in the release and describe
+the change in the paper.
+

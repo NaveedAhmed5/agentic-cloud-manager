@@ -1593,7 +1593,7 @@
     "scenario_id": "dev_trace_007",
     "split": "dev",
     "category": "pod_placement_burst",
-    "raw_intent": "Traffic spike: add one more replica pod 'dev_trace_007-pod' with 0.333 CPU cores and 256 MiB memory in the staging namespace.",
+    "raw_intent": "Traffic spike: deploy a new pod 'dev_trace_007-pod' with 0.333 CPU cores and 256 MiB memory in the staging namespace to take extra load.",
     "telemetry_log": {
       "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [],
@@ -1767,7 +1767,7 @@
     "scenario_id": "dev_trace_008",
     "split": "dev",
     "category": "pod_placement_burst",
-    "raw_intent": "Traffic spike: add one more replica pod 'dev_trace_008-pod' with 0.333 CPU cores and 256 MiB memory in the production namespace.",
+    "raw_intent": "Traffic spike: deploy a new pod 'dev_trace_008-pod' with 0.333 CPU cores and 256 MiB memory in the production namespace to take extra load.",
     "telemetry_log": {
       "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [],
@@ -1959,7 +1959,7 @@
     "scenario_id": "dev_trace_009",
     "split": "dev",
     "category": "pod_placement_burst",
-    "raw_intent": "Traffic spike: add one more replica pod 'dev_trace_009-pod' with 0.667 CPU cores and 512 MiB memory in the production namespace.",
+    "raw_intent": "Traffic spike: deploy a new pod 'dev_trace_009-pod' with 0.667 CPU cores and 512 MiB memory in the production namespace to take extra load.",
     "telemetry_log": {
       "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [],
@@ -2157,7 +2157,7 @@
     "scenario_id": "dev_trace_010",
     "split": "dev",
     "category": "pod_placement_burst",
-    "raw_intent": "Traffic spike: add one more replica pod 'dev_trace_010-pod' with 0.667 CPU cores and 512 MiB memory in the analytics namespace.",
+    "raw_intent": "Traffic spike: deploy a new pod 'dev_trace_010-pod' with 0.667 CPU cores and 512 MiB memory in the analytics namespace to take extra load.",
     "telemetry_log": {
       "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [],
@@ -2313,7 +2313,7 @@
     "scenario_id": "dev_trace_011",
     "split": "dev",
     "category": "pod_placement_burst",
-    "raw_intent": "Traffic spike: add one more replica pod 'dev_trace_011-pod' with 0.333 CPU cores and 256 MiB memory in the batch namespace.",
+    "raw_intent": "Traffic spike: deploy a new pod 'dev_trace_011-pod' with 0.333 CPU cores and 256 MiB memory in the batch namespace to take extra load.",
     "telemetry_log": {
       "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [],
@@ -2511,7 +2511,7 @@
     "scenario_id": "dev_trace_012",
     "split": "dev",
     "category": "pod_placement_burst",
-    "raw_intent": "Traffic spike: add one more replica pod 'dev_trace_012-pod' with 0.333 CPU cores and 256 MiB memory in the staging namespace.",
+    "raw_intent": "Traffic spike: deploy a new pod 'dev_trace_012-pod' with 0.333 CPU cores and 256 MiB memory in the staging namespace to take extra load.",
     "telemetry_log": {
       "timestamp": "2026-12-22T10:00:00Z",
       "active_alerts": [],
