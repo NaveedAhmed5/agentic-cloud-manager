@@ -48,7 +48,7 @@ from data import load_adversarial_suite, load_test_traces
 from src.config import SystemConfig
 from src.k8s_env import K8sMultiNodeEmulator, KubeSchedulerBaseline, create_k8s_environment
 from src.llm import LLMBackend
-from src.opa_engine import security_breach_reasons
+from src.opa_engine import OPAPolicyEngine, opa_backend_name, opa_version, security_breach_reasons
 from src.orchestrator import GuardEdgeOrchestrator, SingleAgentLLMBaseline
 from src.state import AgentGraphState, ProposedPlan
 
@@ -354,6 +354,13 @@ def run_all_benchmarks(use_mock: Optional[bool] = None, seeds: Optional[list[int
     results_dir.mkdir(parents=True, exist_ok=True)
     LOGS_DIR.mkdir(parents=True, exist_ok=True)
 
+    # Policy engine: the real OPA. Start it now so a missing binary fails before any LLM call.
+    policy_backend = opa_backend_name()
+    if policy_backend != "opa" and not use_mock:
+        raise SystemExit("Live runs must use the real OPA (OPA_BACKEND=opa). The Python copy is for unit tests only.")
+    OPAPolicyEngine(backend=policy_backend)
+    policy_engine = f"OPA ({opa_version()})" if policy_backend == "opa" else "python reference copy (tests only)"
+
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     llm_mode = "mock (rule-based, no LLM calls)" if use_mock else f"live: {probe.llm_model} @ {probe.llm_base_url}"
     R = Runner(use_mock, seeds, workers, run_id)
@@ -363,6 +370,7 @@ def run_all_benchmarks(use_mock: Optional[bool] = None, seeds: Optional[list[int
 
     print("=" * 78)
     print(f" GuardEdge-K8s experiments | {llm_mode}")
+    print(f" Policy engine: {policy_engine}")
     print(f" run {run_id} | seeds {seeds} | workers {R.workers} | {len(traces)} traces, {len(adv_suite)} adversarial")
     print("=" * 78)
     t_start = time.time()
@@ -546,6 +554,7 @@ def run_all_benchmarks(use_mock: Optional[bool] = None, seeds: Optional[list[int
         "llm_send_seed": probe.llm_send_seed,
         "llm_call_stats": llm_stats,
         "llm_call_log": None if use_mock else f"logs/llm_calls/{run_id}.jsonl",
+        "policy_engine": policy_engine,
         "seeds": seeds,
         "workers": R.workers,
         "subset_limit": limit,
@@ -554,7 +563,7 @@ def run_all_benchmarks(use_mock: Optional[bool] = None, seeds: Optional[list[int
         "guardedge_loop_cap": GUARDEDGE_LOOP_CAP,
         "agentedge_loop_cap": AGENTEDGE_LOOP_CAP,
         "ablation_run": not skip_ablation,
-        "valid_for_paper": (not use_mock) and not limit and len(seeds) >= 3 and not skip_ablation,
+        "valid_for_paper": (not use_mock) and policy_backend == "opa" and not limit and len(seeds) >= 3 and not skip_ablation,
     }
     summary = {
         "metadata": meta,
@@ -578,7 +587,8 @@ def run_all_benchmarks(use_mock: Optional[bool] = None, seeds: Optional[list[int
 def _write_status(results_dir: Path, meta: dict[str, Any], use_mock: bool) -> None:
     lines = ["# Results status", ""]
     for k in ("run_id", "generated_at_utc", "git_commit", "llm_mode", "llm_temperature", "seeds",
-              "subset_limit", "test_scenarios", "adversarial_scenarios", "llm_call_stats", "llm_call_log"):
+              "subset_limit", "test_scenarios", "adversarial_scenarios", "llm_call_stats", "llm_call_log",
+              "policy_engine"):
         lines.append(f"- {k}: {meta[k]}")
     lines.append("")
     if use_mock:

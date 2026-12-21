@@ -36,3 +36,6 @@ logs/llm_calls/
 # Mock / smoke-test outputs are never results
 results_mock/
 results_smoke/
+
+# Local tool binaries (e.g. opa.exe for local tests)
+tools/

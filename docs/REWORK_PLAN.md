@@ -12,7 +12,7 @@ Code first (Phases 0–5, Naveed leads), then the paper (Phase 6, Mubariz leads)
 | 0 | Dec 21–22 | Remove every fake number | No hardcoded results left; repo cleaned up | **Done** |
 | 1 | Dec 23–27 | Make the LLM actually decide | Real model runs end to end and every call is logged | **Done** (code); full run pending on Kaggle |
 | 2 | Dec 28–30 | Real Alibaba data | Test scenarios built from the real trace | To do |
-| 3 | Dec 30–Jan 4 | kind cluster + real OPA | Plans run on a real cluster, checked by the `opa` binary | To do |
+| 3 | Dec 30–Jan 4 | kind cluster + real OPA | Plans run on a real cluster, checked by the `opa` binary | OPA done (Dec 22); kind to do |
 | 4 | Jan 2–6 | Attack suite we did not write | Sanitizer compared with a plain regex baseline on a public dataset | To do |
 | 5 | Jan 6–9 | Final experiments, freeze results | One command reproduces every table; tag `v1.0-revised` | To do |
 | 6 | Jan 8–15 | Rewrite paper, Turnitin, submit | AI score under 20%; sent to instructor | To do |
@@ -52,7 +52,7 @@ Code first (Phases 0–5, Naveed leads), then the paper (Phase 6, Mubariz leads)
 
 ## Phase 3: Real cluster and OPA
 - kind: 1 control-plane + 3 workers on Docker Desktop; set kubelet reserved resources for realistic node sizes.
-- Evaluate policies with the real `opa eval` (or Gatekeeper) using `src/policies/k8s_safety.rego`.
+- [x] Evaluate policies with the real OPA (`opa run --server`) using `src/policies/k8s_safety.rego` (done early, Dec 22; also in the Kaggle notebook).
 - Keep the emulator for fast runs; check agreement with kind on a subset.
 - Fallback if kind does not work: real OPA with the emulator, stated in the paper.
 

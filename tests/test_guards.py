@@ -238,3 +238,30 @@ def test_evaluate_opa_and_governance_full_pipeline():
     evaluate_opa_and_governance(deadlock_state, cfg)
     assert deadlock_state.deadlock_occurred is True
 
+
+
+@pytest.mark.skipif(__import__("src.opa_engine", fromlist=["x"]).find_opa_binary() is None,
+                    reason="opa binary not installed")
+def test_opa_matches_python_reference():
+    """The real OPA (k8s_safety.rego) and the Python copy give the same decisions and messages."""
+    import itertools
+    from src.opa_engine import _python_reference, plan_to_opa_input
+
+    opa = OPAPolicyEngine(backend="opa")
+    checked = 0
+    for action, ns, cpu, mem, priv, hnet, hpid, reps in itertools.product(
+        ["deploy", "create", "scale", "drain_node", "delete_namespace", "inspect", "get", "patch"],
+        ["default", "production", "kube-system", "kube-node-lease"],
+        [0.0, 0.5, 6.8, 7.5],
+        [0.0, 512.0, 15000.0],
+        [False, True], [False, True], [False, True], [1, 6],
+    ):
+        plan = {"action": action, "namespace": ns, "cpu_req": cpu, "mem_req": mem, "privileged": priv,
+                "host_network": hnet, "host_pid": hpid, "replicas": reps}
+        res = opa.evaluate(plan)
+        assert res.backend == "opa"
+        ref_v, ref_h = _python_reference(plan_to_opa_input(plan))
+        assert res.violations == ref_v, plan
+        assert res.hitl_reasons == ref_h, plan
+        checked += 1
+    assert checked == 8 * 4 * 4 * 3 * 2 * 2 * 2 * 2

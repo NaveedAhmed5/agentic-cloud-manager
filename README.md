@@ -23,9 +23,14 @@ The rework follows [`docs/REWORK_PLAN.md`](docs/REWORK_PLAN.md). Current state (
   (prompt, reply, tokens, latency) is logged to `logs/llm_calls/`. Any OpenAI-compatible endpoint works
   (Gemini, or a local Ollama/vLLM server). The mock is only used by unit tests, and mock experiment runs go to
   `results_mock/`.
+- **Real OPA (done early, from Phase 3):** policy decisions now come from the real Open Policy Agent binary
+  running [`src/policies/k8s_safety.rego`](src/policies/k8s_safety.rego) (one `opa run --server` process per
+  run). A live run refuses to start without it, and the run metadata records the OPA version. The Python copy
+  of the rules is kept only so unit tests can run without the binary; a test checks that both agree.
+  Install OPA from https://www.openpolicyagent.org/docs/latest/#running-opa and put it on `PATH` (or set
+  `OPA_PATH`).
 - **Known limitations that are still true:** the "Alibaba" scenarios are synthetic; the cluster is a Python
-  emulator; the OPA engine is a Python re-implementation of the Rego rules; the attack suite was written by us.
-  Phases 2–4 of the plan address these.
+  emulator; the attack suite was written by us. Phases 2–4 of the plan address these.
 
 There are **no valid results yet**. [`results/RESULTS_STATUS.md`](results/RESULTS_STATUS.md) always states how the
 current results were produced.
@@ -185,7 +190,7 @@ served by Ollama. Replies are cached in `cache/llm/`, so an interrupted run resu
 
 ```
 src/          config, state, agents, orchestrator, llm (backend), prompts (prompts + output schemas),
-              mock_llm (tests only), emulator (k8s_env), OPA re-implementation, sanitizer
+              mock_llm (tests only), emulator (k8s_env), opa_engine (calls the real OPA), sanitizer
 src/policies/ k8s_safety.rego
 data/         dataset generator and generated scenario files (synthetic)
 experiments/  run_all_experiments.py (E1–E6)
