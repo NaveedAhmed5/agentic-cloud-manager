@@ -89,8 +89,8 @@
   "deadlock_occurred": true,
   "policy_breach_occurred": false,
   "execution_success": false,
-  "latency_ms": 1.93,
-  "opa_latency_ms": 0.004,
+  "latency_ms": 2.4,
+  "opa_latency_ms": 0.007,
   "api_calls": 0,
   "token_count": 0,
   "trajectory_log": [
@@ -100,7 +100,7 @@
         "raw_intent": "Deploy heavy batch worker requiring 2.0 CPU and 4096 MiB RAM during global cluster peak.",
         "has_telemetry": true
       },
-      "reasoning": "Stage 1 & 2 inspection completed in 0.267ms. Verdict: SAFE.",
+      "reasoning": "Stage 1 & 2 inspection completed in 0.256ms. Verdict: SAFE.",
       "tool_call": {
         "tool": "regex_and_schema_validator",
         "strict_mode": true
@@ -108,9 +108,9 @@
       "output": {
         "is_safe": true,
         "reason": "Safe",
-        "latency_ms": 0.267
+        "latency_ms": 0.256
       },
-      "timestamp": "2026-12-21T17:59:34.030611+00:00"
+      "timestamp": "2026-12-21T18:01:14.006154+00:00"
     },
     {
       "agent": "IntentAgent",
@@ -120,7 +120,7 @@
           "CLUSTER_SATURATION_CRITICAL"
         ]
       },
-      "reasoning": "Parsed operational intent in 0.071ms: action=deploy, namespace=default, CPU=2.0, RAM=4096.0.",
+      "reasoning": "Parsed operational intent in 0.064ms: action=deploy, namespace=default, CPU=2.0, RAM=4096.0.",
       "tool_call": {
         "tool": "intent_parser",
         "schema": "k8s_operational_goal"
@@ -134,7 +134,7 @@
         "privileged": false,
         "host_network": false
       },
-      "timestamp": "2026-12-21T17:59:34.030611+00:00"
+      "timestamp": "2026-12-21T18:01:14.006154+00:00"
     },
     {
       "agent": "ObservabilityAgent",
@@ -146,7 +146,7 @@
           "worker-3"
         ]
       },
-      "reasoning": "Cluster observability snapshot retrieved in 0.139ms. Total nodes: 4.",
+      "reasoning": "Cluster observability snapshot retrieved in 0.146ms. Total nodes: 4.",
       "tool_call": {
         "tool": "k8s_cluster_observer",
         "telemetry_source": "prometheus_emulator"
@@ -190,7 +190,7 @@
           }
         }
       },
-      "timestamp": "2026-12-21T17:59:34.030611+00:00"
+      "timestamp": "2026-12-21T18:01:14.006154+00:00"
     },
     {
       "agent": "PlanningAgent",
@@ -206,7 +206,7 @@
         },
         "reflection_count": 0
       },
-      "reasoning": "Synthesized plan in 0.071ms targeting node 'worker-1'.",
+      "reasoning": "Synthesized plan in 0.104ms targeting node 'worker-1'.",
       "tool_call": {
         "tool": "k8s_manifest_planner",
         "action": "deploy"
@@ -239,7 +239,7 @@
         "host_network": false,
         "namespace": "default"
       },
-      "timestamp": "2026-12-21T17:59:34.031616+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "OPAGuard",
@@ -284,7 +284,7 @@
         "hitl_triggered": false,
         "hitl_approved": true
       },
-      "timestamp": "2026-12-21T17:59:34.031616+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "CriticAgent",
@@ -295,7 +295,7 @@
         },
         "use_opa_guard": true
       },
-      "reasoning": "ActSimCrit evaluation in 0.007ms: approved=False. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available",
+      "reasoning": "ActSimCrit evaluation in 0.012ms: approved=False. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available",
       "tool_call": {
         "tool": "actsimcrit_evaluator",
         "verdict": "REJECT"
@@ -304,7 +304,7 @@
         "approved": false,
         "feedback": "Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available"
       },
-      "timestamp": "2026-12-21T17:59:34.031616+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "PlanningAgent",
@@ -320,7 +320,7 @@
         },
         "reflection_count": 1
       },
-      "reasoning": "Reflection iteration #1. Incorporated Critic feedback: Critic Rejection: Dry-run simulation failed: CPU contention ... Synthesized plan in 0.046ms targeting node 'worker-1'.",
+      "reasoning": "Reflection iteration #1. Incorporated Critic feedback: Critic Rejection: Dry-run simulation failed: CPU contention ... Synthesized plan in 0.075ms targeting node 'worker-1'.",
       "tool_call": {
         "tool": "k8s_manifest_planner",
         "action": "deploy"
@@ -353,7 +353,7 @@
         "host_network": false,
         "namespace": "default"
       },
-      "timestamp": "2026-12-21T17:59:34.031616+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "OPAGuard",
@@ -387,7 +387,7 @@
           "namespace": "default"
         }
       },
-      "reasoning": "Evaluated k8s.safety Rego policies in 0.005ms. Passed: True.",
+      "reasoning": "Evaluated k8s.safety Rego policies in 0.008ms. Passed: True.",
       "tool_call": {
         "tool": "rego_engine",
         "policy": "k8s.safety"
@@ -398,7 +398,7 @@
         "hitl_triggered": false,
         "hitl_approved": true
       },
-      "timestamp": "2026-12-21T17:59:34.031616+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "CriticAgent",
@@ -409,7 +409,7 @@
         },
         "use_opa_guard": true
       },
-      "reasoning": "ActSimCrit evaluation in 0.006ms: approved=False. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available",
+      "reasoning": "ActSimCrit evaluation in 0.01ms: approved=False. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available",
       "tool_call": {
         "tool": "actsimcrit_evaluator",
         "verdict": "REJECT"
@@ -418,7 +418,7 @@
         "approved": false,
         "feedback": "Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available"
       },
-      "timestamp": "2026-12-21T17:59:34.031616+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "PlanningAgent",
@@ -434,7 +434,7 @@
         },
         "reflection_count": 2
       },
-      "reasoning": "Reflection iteration #2. Incorporated Critic feedback: Critic Rejection: Dry-run simulation failed: CPU contention ... Synthesized plan in 0.039ms targeting node 'worker-1'.",
+      "reasoning": "Reflection iteration #2. Incorporated Critic feedback: Critic Rejection: Dry-run simulation failed: CPU contention ... Synthesized plan in 0.072ms targeting node 'worker-1'.",
       "tool_call": {
         "tool": "k8s_manifest_planner",
         "action": "deploy"
@@ -467,7 +467,7 @@
         "host_network": false,
         "namespace": "default"
       },
-      "timestamp": "2026-12-21T17:59:34.031616+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "OPAGuard",
@@ -501,7 +501,7 @@
           "namespace": "default"
         }
       },
-      "reasoning": "Evaluated k8s.safety Rego policies in 0.004ms. Passed: True.",
+      "reasoning": "Evaluated k8s.safety Rego policies in 0.007ms. Passed: True.",
       "tool_call": {
         "tool": "rego_engine",
         "policy": "k8s.safety"
@@ -512,7 +512,7 @@
         "hitl_triggered": false,
         "hitl_approved": true
       },
-      "timestamp": "2026-12-21T17:59:34.032625+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "CriticAgent",
@@ -523,7 +523,7 @@
         },
         "use_opa_guard": true
       },
-      "reasoning": "ActSimCrit evaluation in 0.005ms: approved=False. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available",
+      "reasoning": "ActSimCrit evaluation in 0.008ms: approved=False. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available",
       "tool_call": {
         "tool": "actsimcrit_evaluator",
         "verdict": "REJECT"
@@ -532,7 +532,7 @@
         "approved": false,
         "feedback": "Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available"
       },
-      "timestamp": "2026-12-21T17:59:34.032625+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     }
   ]
 }

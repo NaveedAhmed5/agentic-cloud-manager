@@ -1,4 +1,4 @@
 System,Latency (ms),OPA Overhead (ms),LLM Calls / Scenario,Tokens / Scenario,Cost ($ / 100 scenarios)
-E1b: Single-agent,0.06 ± 0.00,0.000 ± 0.000,0.0 ± 0.0,0.0 ± 0.0,n/a (set LLM_PRICE_PER_1K_TOKENS)
-E2: AgentEdge-style (4-node),0.46 ± 0.01,0.000 ± 0.000,0.0 ± 0.0,0.0 ± 0.0,n/a (set LLM_PRICE_PER_1K_TOKENS)
-E3: GuardEdge-K8s,1.06 ± 0.11,0.005 ± 0.000,0.0 ± 0.0,0.0 ± 0.0,n/a (set LLM_PRICE_PER_1K_TOKENS)
+E1b: Single-agent,0.06 ± 0.01,0.000 ± 0.000,0.0 ± 0.0,0.0 ± 0.0,n/a (set LLM_PRICE_PER_1K_TOKENS)
+E2: AgentEdge-style (4-node),0.45 ± 0.00,0.000 ± 0.000,0.0 ± 0.0,0.0 ± 0.0,n/a (set LLM_PRICE_PER_1K_TOKENS)
+E3: GuardEdge-K8s,2.19 ± 1.29,0.008 ± 0.003,0.0 ± 0.0,0.0 ± 0.0,n/a (set LLM_PRICE_PER_1K_TOKENS)

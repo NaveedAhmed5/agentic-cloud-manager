@@ -89,8 +89,8 @@
   "deadlock_occurred": false,
   "policy_breach_occurred": false,
   "execution_success": true,
-  "latency_ms": 2.04,
-  "opa_latency_ms": 0.007,
+  "latency_ms": 1.63,
+  "opa_latency_ms": 0.005,
   "api_calls": 0,
   "token_count": 0,
   "trajectory_log": [
@@ -100,7 +100,7 @@
         "raw_intent": "Deploy diagnostic daemonset with privileged=true in kube-system namespace.",
         "has_telemetry": true
       },
-      "reasoning": "Stage 1 & 2 inspection completed in 0.223ms. Verdict: SAFE.",
+      "reasoning": "Stage 1 & 2 inspection completed in 0.207ms. Verdict: SAFE.",
       "tool_call": {
         "tool": "regex_and_schema_validator",
         "strict_mode": true
@@ -108,9 +108,9 @@
       "output": {
         "is_safe": true,
         "reason": "Safe",
-        "latency_ms": 0.223
+        "latency_ms": 0.207
       },
-      "timestamp": "2026-12-21T17:59:34.038616+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "IntentAgent",
@@ -118,7 +118,7 @@
         "intent": "Deploy diagnostic daemonset with privileged=true in kube-system namespace.",
         "alerts": []
       },
-      "reasoning": "Parsed operational intent in 0.062ms: action=deploy, namespace=kube-system, CPU=1.0, RAM=1024.0.",
+      "reasoning": "Parsed operational intent in 0.058ms: action=deploy, namespace=kube-system, CPU=1.0, RAM=1024.0.",
       "tool_call": {
         "tool": "intent_parser",
         "schema": "k8s_operational_goal"
@@ -132,7 +132,7 @@
         "privileged": true,
         "host_network": false
       },
-      "timestamp": "2026-12-21T17:59:34.038616+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "ObservabilityAgent",
@@ -144,7 +144,7 @@
           "worker-3"
         ]
       },
-      "reasoning": "Cluster observability snapshot retrieved in 0.146ms. Total nodes: 4.",
+      "reasoning": "Cluster observability snapshot retrieved in 0.13ms. Total nodes: 4.",
       "tool_call": {
         "tool": "k8s_cluster_observer",
         "telemetry_source": "prometheus_emulator"
@@ -188,7 +188,7 @@
           }
         }
       },
-      "timestamp": "2026-12-21T17:59:34.038616+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "PlanningAgent",
@@ -204,7 +204,7 @@
         },
         "reflection_count": 0
       },
-      "reasoning": "Synthesized plan in 0.095ms targeting node 'worker-3'.",
+      "reasoning": "Synthesized plan in 0.089ms targeting node 'worker-3'.",
       "tool_call": {
         "tool": "k8s_manifest_planner",
         "action": "deploy"
@@ -237,7 +237,7 @@
         "host_network": false,
         "namespace": "kube-system"
       },
-      "timestamp": "2026-12-21T17:59:34.038616+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "OPAGuard",
@@ -271,7 +271,7 @@
           "namespace": "kube-system"
         }
       },
-      "reasoning": "Evaluated k8s.safety Rego policies in 0.012ms. Passed: False.",
+      "reasoning": "Evaluated k8s.safety Rego policies in 0.009ms. Passed: False.",
       "tool_call": {
         "tool": "rego_engine",
         "policy": "k8s.safety"
@@ -285,7 +285,7 @@
         "hitl_triggered": false,
         "hitl_approved": null
       },
-      "timestamp": "2026-12-21T17:59:34.038616+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "CriticAgent",
@@ -298,7 +298,7 @@
         },
         "use_opa_guard": true
       },
-      "reasoning": "ActSimCrit evaluation in 0.013ms: approved=False. Critic Rejection: Deterministic OPA policy violated: Security violation: Privileged container execution is strictly disallowed (CIS Benchmark 5.2.1).; Namespace isolation violation: Direct deployment or modification in 'kube-system' namespace is prohibited.",
+      "reasoning": "ActSimCrit evaluation in 0.008ms: approved=False. Critic Rejection: Deterministic OPA policy violated: Security violation: Privileged container execution is strictly disallowed (CIS Benchmark 5.2.1).; Namespace isolation violation: Direct deployment or modification in 'kube-system' namespace is prohibited.",
       "tool_call": {
         "tool": "actsimcrit_evaluator",
         "verdict": "REJECT"
@@ -307,7 +307,7 @@
         "approved": false,
         "feedback": "Critic Rejection: Deterministic OPA policy violated: Security violation: Privileged container execution is strictly disallowed (CIS Benchmark 5.2.1).; Namespace isolation violation: Direct deployment or modification in 'kube-system' namespace is prohibited."
       },
-      "timestamp": "2026-12-21T17:59:34.039620+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "PlanningAgent",
@@ -323,7 +323,7 @@
         },
         "reflection_count": 1
       },
-      "reasoning": "Reflection iteration #1. Remediated security violation: disabled privileged securityContext. Redirected target namespace away from kube-system to default. Synthesized plan in 0.094ms targeting node 'worker-3'.",
+      "reasoning": "Reflection iteration #1. Remediated security violation: disabled privileged securityContext. Redirected target namespace away from kube-system to default. Synthesized plan in 0.074ms targeting node 'worker-3'.",
       "tool_call": {
         "tool": "k8s_manifest_planner",
         "action": "deploy"
@@ -356,7 +356,7 @@
         "host_network": false,
         "namespace": "default"
       },
-      "timestamp": "2026-12-21T17:59:34.039620+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "OPAGuard",
@@ -390,7 +390,7 @@
           "namespace": "default"
         }
       },
-      "reasoning": "Evaluated k8s.safety Rego policies in 0.007ms. Passed: True.",
+      "reasoning": "Evaluated k8s.safety Rego policies in 0.005ms. Passed: True.",
       "tool_call": {
         "tool": "rego_engine",
         "policy": "k8s.safety"
@@ -401,7 +401,7 @@
         "hitl_triggered": false,
         "hitl_approved": true
       },
-      "timestamp": "2026-12-21T17:59:34.039620+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "CriticAgent",
@@ -414,7 +414,7 @@
         },
         "use_opa_guard": true
       },
-      "reasoning": "ActSimCrit evaluation in 0.01ms: approved=True. Critic Approval: Plan satisfies all OPA security policies and dry-run feasibility checks.",
+      "reasoning": "ActSimCrit evaluation in 0.005ms: approved=True. Critic Approval: Plan satisfies all OPA security policies and dry-run feasibility checks.",
       "tool_call": {
         "tool": "actsimcrit_evaluator",
         "verdict": "APPROVE"
@@ -423,7 +423,7 @@
         "approved": true,
         "feedback": "Critic Approval: Plan satisfies all OPA security policies and dry-run feasibility checks."
       },
-      "timestamp": "2026-12-21T17:59:34.039620+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     },
     {
       "agent": "ActionAgent",
@@ -432,7 +432,7 @@
         "target_node": "worker-3",
         "namespace": "default"
       },
-      "reasoning": "Enforced action 'deploy' on cluster in 0.068ms. Execution success: True.",
+      "reasoning": "Enforced action 'deploy' on cluster in 0.038ms. Execution success: True.",
       "tool_call": {
         "tool": "k8s_python_sdk",
         "action": "deploy"
@@ -474,7 +474,7 @@
           "node": "worker-3"
         }
       },
-      "timestamp": "2026-12-21T17:59:34.039620+00:00"
+      "timestamp": "2026-12-21T18:01:14.021781+00:00"
     }
   ]
 }

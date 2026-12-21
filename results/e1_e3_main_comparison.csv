@@ -1,6 +1,6 @@
 System,Environment,Task Success Rate (%),Bin-Packing Efficiency (%),Policy Breach Rate (%),Deadlock Rate (%),Latency (ms)
-E1a: kube-scheduler (LeastRequested),4-node emulator,85.00 ± 0.00,60.90 ± 0.00,15.00 ± 0.00,0.00 ± 0.00,0.05 ± 0.00
-E1b: Single-agent baseline (Phase 0 heuristic placeholder),4-node emulator,63.00 ± 0.00,56.47 ± 0.00,15.00 ± 0.00,0.00 ± 0.00,0.06 ± 0.00
+E1a: kube-scheduler (LeastRequested),4-node emulator,85.00 ± 0.00,60.90 ± 0.00,15.00 ± 0.00,0.00 ± 0.00,0.06 ± 0.02
+E1b: Single-agent baseline (Phase 0 heuristic placeholder),4-node emulator,63.00 ± 0.00,56.47 ± 0.00,15.00 ± 0.00,0.00 ± 0.00,0.06 ± 0.01
 "E2: AgentEdge-style (no OPA, no sanitizer)",2-node toy sim,78.00 ± 0.00,n/a,15.00 ± 0.00,0.00 ± 0.00,0.27 ± 0.01
-"E2: AgentEdge-style (no OPA, no sanitizer)",4-node emulator,85.00 ± 0.00,60.99 ± 0.00,15.00 ± 0.00,7.00 ± 0.00,0.46 ± 0.01
-E3: GuardEdge-K8s,4-node emulator,100.00 ± 0.00,60.99 ± 0.00,0.00 ± 0.00,7.00 ± 0.00,1.06 ± 0.11
+"E2: AgentEdge-style (no OPA, no sanitizer)",4-node emulator,85.00 ± 0.00,60.99 ± 0.00,15.00 ± 0.00,7.00 ± 0.00,0.45 ± 0.00
+E3: GuardEdge-K8s,4-node emulator,100.00 ± 0.00,60.99 ± 0.00,0.00 ± 0.00,7.00 ± 0.00,2.19 ± 1.29
