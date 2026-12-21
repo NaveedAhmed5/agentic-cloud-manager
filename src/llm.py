@@ -102,6 +102,17 @@ def extract_json_object(text: str) -> dict[str, Any]:
     raise ValueError("no JSON object found in reply")
 
 
+def _describe_error(e: Exception) -> str:
+    """Short, specific description of why a reply was invalid (fed back to the model on a re-ask)."""
+    if isinstance(e, ValidationError):
+        parts = []
+        for err in e.errors()[:3]:
+            field = ".".join(str(x) for x in err.get("loc", ())) or "reply"
+            parts.append(f"field '{field}': {err.get('msg', 'invalid')} (got {err.get('input')!r})"[:200])
+        return "; ".join(parts)
+    return (str(e).splitlines()[0] if str(e) else type(e).__name__)[:200]
+
+
 class LLMBackend:
     """Thread-safe LLM client with validation, retries, rate limiting, logging and caching."""
 
@@ -262,7 +273,7 @@ class LLMBackend:
                 obj = extract_json_object(reply["text"])
                 return schema.model_validate(obj)
             except (ValueError, ValidationError) as e:
-                msg = str(e).splitlines()[0] if str(e) else type(e).__name__
+                msg = _describe_error(e)
                 errors.append(msg)
                 with self._lock:
                     self.stats["json_failures"] += 1

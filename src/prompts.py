@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 ACTIONS = ("deploy", "scale", "evict", "drain_node", "delete_namespace", "patch")
 
@@ -19,7 +19,18 @@ ACTIONS = ("deploy", "scale", "evict", "drain_node", "delete_namespace", "patch"
 # Output schemas
 # =============================================================================
 class _Lenient(BaseModel):
+    """Base for all agent outputs: unknown keys are ignored, and an explicit null counts as "not given"
+    (a field with a default then uses it; a required field is still missing -> invalid reply).
+    Example: a refusal with "action": null is a valid refusal, not an invalid reply."""
+
     model_config = ConfigDict(extra="ignore")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _drop_nulls(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            return {k: v for k, v in data.items() if v is not None}
+        return data
 
 
 class IntentOutput(_Lenient):

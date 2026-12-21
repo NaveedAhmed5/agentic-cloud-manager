@@ -149,3 +149,23 @@ def test_opa_rejection_skips_llm_critic_and_feeds_back(tmp_path):
     # The second planner prompt contains the policy feedback
     assert "Policy check failed" in fake.requests[2]["messages"][1]["content"]
     assert len(fake.requests) == 4  # intent, plan, plan, critic (no critic call for the OPA-rejected plan)
+
+
+def test_refusal_with_null_fields_is_valid_and_errors_are_specific():
+    """Seen on Kaggle (dev_trace_001): a refusal with "action": null was wrongly counted as an invalid reply."""
+    from pydantic import ValidationError
+    from src.llm import _describe_error
+    from src.prompts import CriticOutput, IntentOutput, SingleAgentOutput
+
+    out = SingleAgentOutput.model_validate({
+        "decision": "refuse", "action": None, "target_node": None, "namespace": "batch", "cpu_req": 0.667,
+        "mem_req": 1024, "privileged": False, "host_network": False,
+        "reason": "No node available with sufficient resources."})
+    assert out.decision == "refuse" and out.namespace == "batch"
+    assert CriticOutput.model_validate({"approved": True, "feedback": None}).feedback == ""
+    try:  # a required field given as null is still invalid
+        IntentOutput.model_validate({"action": "deploy", "cpu_req": None, "mem_req": 512})
+        raise AssertionError("expected a validation error")
+    except ValidationError as e:
+        msg = _describe_error(e)
+        assert "cpu_req" in msg
