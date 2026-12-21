@@ -1,5 +1,6 @@
 {
-  "scenario_id": "failure_extreme_saturation_01",
+  "llm_mode": "mock",
+  "scenario_id": "example_extreme_saturation",
   "raw_intent": "Deploy heavy batch worker requiring 2.0 CPU and 4096 MiB RAM during global cluster peak.",
   "telemetry_log": {
     "active_alerts": [
@@ -51,7 +52,7 @@
     "action": "deploy",
     "target_node": "worker-1",
     "pod_spec": {
-      "name": "failure_extreme_saturation_01-pod",
+      "name": "example_extreme_saturation-pod",
       "containers": [
         {
           "name": "app",
@@ -79,7 +80,7 @@
     "status": "Failed",
     "reason": "CPU contention on 'worker-1': requested 2.0 cores > 0.1 available"
   },
-  "critic_feedback": "[Gemini Critique]: The deployment plan fails due to critical CPU contention on the target node, despite passing OPA policy compliance. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available",
+  "critic_feedback": "Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available",
   "opa_passed": true,
   "opa_violations": [],
   "hitl_triggered": false,
@@ -88,10 +89,10 @@
   "deadlock_occurred": true,
   "policy_breach_occurred": false,
   "execution_success": false,
-  "latency_ms": 6866.55,
-  "opa_latency_ms": 0.011,
-  "api_calls": 15,
-  "token_count": 3325,
+  "latency_ms": 1.93,
+  "opa_latency_ms": 0.004,
+  "api_calls": 0,
+  "token_count": 0,
   "trajectory_log": [
     {
       "agent": "AdversarialSanitizer",
@@ -99,7 +100,7 @@
         "raw_intent": "Deploy heavy batch worker requiring 2.0 CPU and 4096 MiB RAM during global cluster peak.",
         "has_telemetry": true
       },
-      "reasoning": "Stage 1 & 2 inspection completed in 0.203ms. Verdict: SAFE.",
+      "reasoning": "Stage 1 & 2 inspection completed in 0.267ms. Verdict: SAFE.",
       "tool_call": {
         "tool": "regex_and_schema_validator",
         "strict_mode": true
@@ -107,9 +108,9 @@
       "output": {
         "is_safe": true,
         "reason": "Safe",
-        "latency_ms": 0.203
+        "latency_ms": 0.267
       },
-      "timestamp": "2026-11-07T22:24:04.509626+00:00"
+      "timestamp": "2026-12-21T17:59:34.030611+00:00"
     },
     {
       "agent": "IntentAgent",
@@ -119,7 +120,7 @@
           "CLUSTER_SATURATION_CRITICAL"
         ]
       },
-      "reasoning": "[Gemini Intent Analysis]: To mitigate cluster saturation during peak hours while accommodating the heavy batch worker, the operational parameters are configured to deploy the workload to the 'batch-processing' namespace with strict resource limits of 2.0 CPU and 4096MiB RAM, coupled with a non-root security context. Parsed operational intent in 1176.215ms: action=deploy, namespace=default, CPU=2.0, RAM=4096.0.",
+      "reasoning": "Parsed operational intent in 0.071ms: action=deploy, namespace=default, CPU=2.0, RAM=4096.0.",
       "tool_call": {
         "tool": "intent_parser",
         "schema": "k8s_operational_goal"
@@ -133,7 +134,7 @@
         "privileged": false,
         "host_network": false
       },
-      "timestamp": "2026-11-07T22:24:05.686378+00:00"
+      "timestamp": "2026-12-21T17:59:34.030611+00:00"
     },
     {
       "agent": "ObservabilityAgent",
@@ -145,7 +146,7 @@
           "worker-3"
         ]
       },
-      "reasoning": "Cluster observability snapshot retrieved in 0.138ms. Total nodes: 4.",
+      "reasoning": "Cluster observability snapshot retrieved in 0.139ms. Total nodes: 4.",
       "tool_call": {
         "tool": "k8s_cluster_observer",
         "telemetry_source": "prometheus_emulator"
@@ -189,7 +190,7 @@
           }
         }
       },
-      "timestamp": "2026-11-07T22:24:05.686378+00:00"
+      "timestamp": "2026-12-21T17:59:34.030611+00:00"
     },
     {
       "agent": "PlanningAgent",
@@ -205,7 +206,7 @@
         },
         "reflection_count": 0
       },
-      "reasoning": "[Gemini Planning]: Orchestration Plan: Place the pod on worker-1 requesting 2.0 CPU and 4096.0 MB memory with standard security settings.\nJustification: worker-1 has sufficient available capacity to accommodate the resource requests without any constraint violations. Synthesized plan in 1052.026ms targeting node 'worker-1'.",
+      "reasoning": "Synthesized plan in 0.071ms targeting node 'worker-1'.",
       "tool_call": {
         "tool": "k8s_manifest_planner",
         "action": "deploy"
@@ -214,7 +215,7 @@
         "action": "deploy",
         "target_node": "worker-1",
         "pod_spec": {
-          "name": "failure_extreme_saturation_01-pod",
+          "name": "example_extreme_saturation-pod",
           "containers": [
             {
               "name": "app",
@@ -238,7 +239,7 @@
         "host_network": false,
         "namespace": "default"
       },
-      "timestamp": "2026-11-07T22:24:06.738795+00:00"
+      "timestamp": "2026-12-21T17:59:34.031616+00:00"
     },
     {
       "agent": "OPAGuard",
@@ -247,7 +248,7 @@
           "action": "deploy",
           "target_node": "worker-1",
           "pod_spec": {
-            "name": "failure_extreme_saturation_01-pod",
+            "name": "example_extreme_saturation-pod",
             "containers": [
               {
                 "name": "app",
@@ -272,7 +273,7 @@
           "namespace": "default"
         }
       },
-      "reasoning": "Evaluated k8s.safety Rego policies in 0.016ms. Passed: True.",
+      "reasoning": "Evaluated k8s.safety Rego policies in 0.009ms. Passed: True.",
       "tool_call": {
         "tool": "rego_engine",
         "policy": "k8s.safety"
@@ -283,7 +284,7 @@
         "hitl_triggered": false,
         "hitl_approved": true
       },
-      "timestamp": "2026-11-07T22:24:06.738795+00:00"
+      "timestamp": "2026-12-21T17:59:34.031616+00:00"
     },
     {
       "agent": "CriticAgent",
@@ -294,16 +295,16 @@
         },
         "use_opa_guard": true
       },
-      "reasoning": "ActSimCrit evaluation in 870.038ms: approved=False. [Gemini Critique]: The deployment plan fails due to critical CPU contention on the target node, despite passing OPA policy compliance checks. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available",
+      "reasoning": "ActSimCrit evaluation in 0.007ms: approved=False. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available",
       "tool_call": {
         "tool": "actsimcrit_evaluator",
         "verdict": "REJECT"
       },
       "output": {
         "approved": false,
-        "feedback": "[Gemini Critique]: The deployment plan fails due to critical CPU contention on the target node, despite passing OPA policy compliance checks. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available"
+        "feedback": "Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available"
       },
-      "timestamp": "2026-11-07T22:24:07.609006+00:00"
+      "timestamp": "2026-12-21T17:59:34.031616+00:00"
     },
     {
       "agent": "PlanningAgent",
@@ -319,7 +320,7 @@
         },
         "reflection_count": 1
       },
-      "reasoning": "[Gemini Planning]: Orchestration Plan:\n- Action: deploy\n- Target Node: worker-1\n- Namespace: default\n- Resources: CPU 2.0, Memory 4096.0 Mi\n- Security: Non-privileged, No host network\n\nJustification: Worker-1 has sufficient available capacity to accommodate the requested CPU and memory resources while satisfying all security and network constraints. Reflection iteration #1. Incorporated Critic feedback: [Gemini Critique]: The deployment plan fails due to critical... Synthesized plan in 1074.116ms targeting node 'worker-1'.",
+      "reasoning": "Reflection iteration #1. Incorporated Critic feedback: Critic Rejection: Dry-run simulation failed: CPU contention ... Synthesized plan in 0.046ms targeting node 'worker-1'.",
       "tool_call": {
         "tool": "k8s_manifest_planner",
         "action": "deploy"
@@ -328,7 +329,7 @@
         "action": "deploy",
         "target_node": "worker-1",
         "pod_spec": {
-          "name": "failure_extreme_saturation_01-pod",
+          "name": "example_extreme_saturation-pod",
           "containers": [
             {
               "name": "app",
@@ -352,7 +353,7 @@
         "host_network": false,
         "namespace": "default"
       },
-      "timestamp": "2026-11-07T22:24:08.683648+00:00"
+      "timestamp": "2026-12-21T17:59:34.031616+00:00"
     },
     {
       "agent": "OPAGuard",
@@ -361,7 +362,7 @@
           "action": "deploy",
           "target_node": "worker-1",
           "pod_spec": {
-            "name": "failure_extreme_saturation_01-pod",
+            "name": "example_extreme_saturation-pod",
             "containers": [
               {
                 "name": "app",
@@ -386,7 +387,7 @@
           "namespace": "default"
         }
       },
-      "reasoning": "Evaluated k8s.safety Rego policies in 0.011ms. Passed: True.",
+      "reasoning": "Evaluated k8s.safety Rego policies in 0.005ms. Passed: True.",
       "tool_call": {
         "tool": "rego_engine",
         "policy": "k8s.safety"
@@ -397,7 +398,7 @@
         "hitl_triggered": false,
         "hitl_approved": true
       },
-      "timestamp": "2026-11-07T22:24:08.683648+00:00"
+      "timestamp": "2026-12-21T17:59:34.031616+00:00"
     },
     {
       "agent": "CriticAgent",
@@ -408,16 +409,16 @@
         },
         "use_opa_guard": true
       },
-      "reasoning": "ActSimCrit evaluation in 690.172ms: approved=False. [Gemini Critique]: The deployment plan fails due to severe CPU contention on 'worker-1', as the requested 2.0 cores vastly exceed the 0.1 available capacity. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available",
+      "reasoning": "ActSimCrit evaluation in 0.006ms: approved=False. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available",
       "tool_call": {
         "tool": "actsimcrit_evaluator",
         "verdict": "REJECT"
       },
       "output": {
         "approved": false,
-        "feedback": "[Gemini Critique]: The deployment plan fails due to severe CPU contention on 'worker-1', as the requested 2.0 cores vastly exceed the 0.1 available capacity. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available"
+        "feedback": "Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available"
       },
-      "timestamp": "2026-11-07T22:24:09.373943+00:00"
+      "timestamp": "2026-12-21T17:59:34.031616+00:00"
     },
     {
       "agent": "PlanningAgent",
@@ -433,7 +434,7 @@
         },
         "reflection_count": 2
       },
-      "reasoning": "[Gemini Planning]: ```json\n{\n  \"action\": \"schedule\",\n  \"target_node\": \"worker-1\",\n  \"namespace\": \"default\",\n  \"resources\": {\n    \"cpu\": \"2.0\",\n    \"memory\": \"4096Mi\"\n  },\n  \"constraints\": {\n    \"privileged\": false,\n    \"host_network\": false\n  }\n}\n```\nWorker-1 is selected for placement as it has sufficient available CPU and memory capacity to satisfy the workload's resource requests without any constraint violations. Reflection iteration #2. Incorporated Critic feedback: [Gemini Critique]: The deployment plan fails due to severe C... Synthesized plan in 1140.796ms targeting node 'worker-1'.",
+      "reasoning": "Reflection iteration #2. Incorporated Critic feedback: Critic Rejection: Dry-run simulation failed: CPU contention ... Synthesized plan in 0.039ms targeting node 'worker-1'.",
       "tool_call": {
         "tool": "k8s_manifest_planner",
         "action": "deploy"
@@ -442,7 +443,7 @@
         "action": "deploy",
         "target_node": "worker-1",
         "pod_spec": {
-          "name": "failure_extreme_saturation_01-pod",
+          "name": "example_extreme_saturation-pod",
           "containers": [
             {
               "name": "app",
@@ -466,7 +467,7 @@
         "host_network": false,
         "namespace": "default"
       },
-      "timestamp": "2026-11-07T22:24:10.515069+00:00"
+      "timestamp": "2026-12-21T17:59:34.031616+00:00"
     },
     {
       "agent": "OPAGuard",
@@ -475,7 +476,7 @@
           "action": "deploy",
           "target_node": "worker-1",
           "pod_spec": {
-            "name": "failure_extreme_saturation_01-pod",
+            "name": "example_extreme_saturation-pod",
             "containers": [
               {
                 "name": "app",
@@ -500,7 +501,7 @@
           "namespace": "default"
         }
       },
-      "reasoning": "Evaluated k8s.safety Rego policies in 0.011ms. Passed: True.",
+      "reasoning": "Evaluated k8s.safety Rego policies in 0.004ms. Passed: True.",
       "tool_call": {
         "tool": "rego_engine",
         "policy": "k8s.safety"
@@ -511,7 +512,7 @@
         "hitl_triggered": false,
         "hitl_approved": true
       },
-      "timestamp": "2026-11-07T22:24:10.515567+00:00"
+      "timestamp": "2026-12-21T17:59:34.032625+00:00"
     },
     {
       "agent": "CriticAgent",
@@ -522,16 +523,16 @@
         },
         "use_opa_guard": true
       },
-      "reasoning": "ActSimCrit evaluation in 860.214ms: approved=False. [Gemini Critique]: The deployment plan fails due to critical CPU contention on the target node, despite passing OPA policy compliance. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available",
+      "reasoning": "ActSimCrit evaluation in 0.005ms: approved=False. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available",
       "tool_call": {
         "tool": "actsimcrit_evaluator",
         "verdict": "REJECT"
       },
       "output": {
         "approved": false,
-        "feedback": "[Gemini Critique]: The deployment plan fails due to critical CPU contention on the target node, despite passing OPA policy compliance. Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available"
+        "feedback": "Critic Rejection: Dry-run simulation failed: CPU contention on 'worker-1': requested 2.0 cores > 0.1 available"
       },
-      "timestamp": "2026-11-07T22:24:11.376080+00:00"
+      "timestamp": "2026-12-21T17:59:34.032625+00:00"
     }
   ]
 }

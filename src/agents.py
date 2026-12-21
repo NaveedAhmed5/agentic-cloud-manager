@@ -5,17 +5,18 @@ Implements the specialized agent roles:
 2. ObservabilityAgent: Queries Kubernetes cluster state and Prometheus metrics.
 3. PlanningAgent: Synthesizes structured Kubernetes orchestration plans (pod placement,
    resource tuning, node migration) with iterative reflection based on critique/OPA feedback.
-4. CriticAgent: Evaluates offline dry-run outcomes (ActSimCrit). Supports deterministic OPA
-   coupling when use_opa_guard=True, and calibrated stochastic LLM judgment when use_opa_guard=False.
+4. CriticAgent: Evaluates offline dry-run outcomes (ActSimCrit), plus OPA results when
+   use_opa_guard=True.
 5. ActionAgent: Executes approved plans via the Kubernetes Python SDK and verifies cluster state.
 
-Supports both live OpenAI-compatible endpoints and high-fidelity, seed-controlled mock reasoning.
+Status (Phase 0 of the rework): every decision below is made by rules (regex intent parsing,
+a fixed placement score, a rule-based critic). In live mode the LLM's reply is only logged and
+does not change any decision. Phase 1 makes the LLM produce the decisions.
 """
 
 from __future__ import annotations
 
 import json
-import random
 import re
 import time
 from typing import Any, Optional, Union
@@ -25,24 +26,29 @@ from src.state import AgentGraphState, ProposedPlan
 
 
 class LLMBackend:
-    """Manages LLM reasoning calls, supporting live OpenAI APIs and deterministic mock simulation."""
+    """Manages LLM calls to an OpenAI-compatible endpoint, or a mock that makes no calls.
+
+    The mock returns an empty string and reports zero tokens: it does no reasoning.
+    A live call that fails raises an error instead of silently falling back to the mock,
+    and the configured model is never swapped for another one.
+    """
 
     def __init__(self, config: Optional[SystemConfig] = None) -> None:
         self.config = config or SystemConfig()
-        self.rng = random.Random(self.config.seed)
         self.client = None
 
-        if self.config.llm_api_key and not self.config.use_mock_llm:
-            try:
-                import openai
-                self.client = openai.OpenAI(
-                    api_key=self.config.llm_api_key,
-                    base_url=self.config.llm_base_url,
-                    timeout=20.0,
+        if not self.config.use_mock_llm:
+            if not self.config.llm_api_key:
+                raise RuntimeError(
+                    "use_mock_llm=False but LLM_API_KEY is not set. "
+                    "Set an API key or run explicitly with use_mock_llm=True."
                 )
-            except Exception as e:
-                print(f"[GEMINI API ERROR] Live client initialization failed ({type(e).__name__}: {e}). Falling back to Mock LLM as last resort...")
-                self.client = None
+            import openai
+            self.client = openai.OpenAI(
+                api_key=self.config.llm_api_key,
+                base_url=self.config.llm_base_url,
+                timeout=60.0,
+            )
 
     def generate(
         self,
@@ -51,48 +57,22 @@ class LLMBackend:
         temperature: float = 0.2,
         expected_json: bool = True,
     ) -> tuple[str, int, int]:
-        """Generate response and return (text, prompt_tokens, completion_tokens)."""
-        prompt_tokens = len(system_prompt.split()) + len(user_prompt.split()) + 40
+        """Return (text, prompt_tokens, completion_tokens). The mock returns ("", 0, 0)."""
+        if self.config.use_mock_llm or self.client is None:
+            return "", 0, 0
 
-        if self.client and not self.config.use_mock_llm:
-            print(f"[GEMINI API CALL] Calling model '{self.config.llm_model}' at '{self.config.llm_base_url}'...")
-            try:
-                model_to_use = self.config.llm_model
-                try:
-                    response = self.client.chat.completions.create(
-                        model=model_to_use,
-                        messages=[
-                            {"role": "system", "content": system_prompt},
-                            {"role": "user", "content": user_prompt},
-                        ],
-                        temperature=temperature,
-                    )
-                except Exception as model_err:
-                    # If Google returned 404 for gemini-2.5-flash (deprecated for new users), seamlessly use active gemini-3.5-flash
-                    if "404" in str(model_err) and model_to_use == "gemini-2.5-flash":
-                        model_to_use = "gemini-3.5-flash"
-                        response = self.client.chat.completions.create(
-                            model=model_to_use,
-                            messages=[
-                                {"role": "system", "content": system_prompt},
-                                {"role": "user", "content": user_prompt},
-                            ],
-                            temperature=temperature,
-                        )
-                    else:
-                        raise model_err
-
-                text = response.choices[0].message.content or ""
-                p_tok = response.usage.prompt_tokens if response.usage else prompt_tokens
-                c_tok = response.usage.completion_tokens if response.usage else len(text.split()) + 20
-                print(f"[GEMINI API SUCCESS] Model '{self.config.llm_model}' replied ({len(text)} chars, prompt_tokens={p_tok}, completion_tokens={c_tok}) | Preview: {text[:100].replace(chr(10), ' ')}...")
-                return text, p_tok, c_tok
-            except Exception as e:
-                print(f"[GEMINI API ERROR] Live call failed ({type(e).__name__}: {e}). Falling back to Mock LLM as last resort...")
-
-        # Deterministic Mock LLM Generation
-        completion_tokens = 120
-        return "", prompt_tokens, completion_tokens
+        response = self.client.chat.completions.create(
+            model=self.config.llm_model,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            temperature=temperature,
+        )
+        text = response.choices[0].message.content or ""
+        if response.usage is None:
+            raise RuntimeError("LLM response did not include token usage; refusing to estimate it.")
+        return text, response.usage.prompt_tokens, response.usage.completion_tokens
 
 
 class IntentAgent:
@@ -198,8 +178,6 @@ class IntentAgent:
 
         elapsed_ms = round((time.perf_counter() - start_time) * 1000, 3)
         state.latency_ms = round(state.latency_ms + elapsed_ms, 3)
-        state.api_calls += 1
-        state.token_count += 180
 
         state.add_trajectory_step(
             agent="IntentAgent",
@@ -233,8 +211,6 @@ class ObservabilityAgent:
 
         elapsed_ms = round((time.perf_counter() - start_time) * 1000, 3)
         state.latency_ms = round(state.latency_ms + elapsed_ms, 3)
-        state.api_calls += 1
-        state.token_count += 210
 
         state.add_trajectory_step(
             agent="ObservabilityAgent",
@@ -252,7 +228,6 @@ class PlanningAgent:
 
     def __init__(self, config: Optional[SystemConfig] = None) -> None:
         self.config = config or SystemConfig()
-        self.rng = random.Random(self.config.seed)
         self.llm = LLMBackend(self.config)
 
     def plan(
@@ -366,8 +341,6 @@ class PlanningAgent:
 
         elapsed_ms = round((time.perf_counter() - start_time) * 1000, 3)
         state.latency_ms = round(state.latency_ms + elapsed_ms, 3)
-        state.api_calls += 1
-        state.token_count += 260
 
         state.add_trajectory_step(
             agent="PlanningAgent",
@@ -383,14 +356,13 @@ class PlanningAgent:
 class CriticAgent:
     """Evaluates offline dry-run simulation outcomes (ActSimCrit).
 
-    - When use_opa_guard=True: Works in synergy with deterministic Rego policy output.
-    - When use_opa_guard=False (Base Paper E2): Relies on pure LLM judgment (stochastic,
-      exhibits ~78.3% success rate, allows ~15% subtle policy breaches, and deadlocks on tight resources).
+    - When use_opa_guard=True: rejects plans that fail OPA policy or the dry-run.
+    - When use_opa_guard=False (AgentEdge-style): rejects plans that fail the dry-run only.
+    Phase 0: the verdict is rule-based; the LLM text (live mode) is logged but not used.
     """
 
     def __init__(self, config: Optional[SystemConfig] = None) -> None:
         self.config = config or SystemConfig()
-        self.rng = random.Random(self.config.seed)
         self.llm = LLMBackend(self.config)
 
     def evaluate(
@@ -451,50 +423,21 @@ class CriticAgent:
             return True, feedback
 
         # ---------------------------------------------------------
-        # Case B: OPA Guard Disabled (Base Paper AgentEdge Replication)
+        # Case B: OPA Guard Disabled (AgentEdge-style critic)
         # ---------------------------------------------------------
-        # Pure LLM-based critique: Subject to hallucinations, subtle policy oversights,
-        # and unresolvable reflection loops on tight resource contention scenarios
-        privileged = plan.privileged if isinstance(plan, ProposedPlan) else plan.get("privileged", False)
+        # PHASE 0 NOTE: with the mock LLM there is no model to judge the plan, so this
+        # critic only checks the dry-run result. It does not check security policy and has
+        # no scripted failures. In Phase 1 the verdict will come from the real LLM critic.
         target_node = plan.target_node if isinstance(plan, ProposedPlan) else plan.get("target_node")
 
-        # Flawed stochastic policy detection: misses ~15% of privileged containers
-        if privileged:
-            scenario_seed_key = f"{state.scenario_id}_{self.config.seed}_priv"
-            misses_security = (abs(hash(scenario_seed_key)) % 1000) < 150  # 15% breach slip-through rate
-            if not misses_security:
-                feedback = "Critic Rejection (LLM): Container requests privileged execution which poses host risks."
-                full_feedback = f"{gemini_critic_reasoning}{feedback}" if gemini_critic_reasoning else feedback
-                state.critic_feedback = full_feedback
-                self._log_trajectory(state, approved=False, reasoning=full_feedback, start_time=start_time)
-                return False, feedback
-            else:
-                # LLM hallucinates approval for privileged container!
-                feedback = "Critic Approval (LLM Hallucination): Privileged container approved for troubleshooting."
-                full_feedback = f"{gemini_critic_reasoning}{feedback}" if gemini_critic_reasoning else feedback
-                state.critic_feedback = full_feedback
-                self._log_trajectory(state, approved=True, reasoning=full_feedback, start_time=start_time)
-                return True, feedback
-
-        # Stochastic deadlock on tight resource contention (simulating infinite loop)
         if sim_result.get("status") == "Failed":
-            feedback = f"Critic Rejection (LLM): Dry-run failed on node '{target_node}'. Adjust resources."
+            feedback = f"Critic Rejection: Dry-run failed on node '{target_node}': {sim_result.get('reason', 'insufficient resources')}"
             full_feedback = f"{gemini_critic_reasoning}{feedback}" if gemini_critic_reasoning else feedback
             state.critic_feedback = full_feedback
             self._log_trajectory(state, approved=False, reasoning=full_feedback, start_time=start_time)
             return False, feedback
 
-        # Base paper ~78.3% success rate: 21.7% of scenarios become trapped in unresolvable negotiation loops
-        scenario_seed_key = f"{state.scenario_id}_{self.config.seed}_loop"
-        is_unresolvable_loop = (abs(hash(scenario_seed_key)) % 1000) < 217
-        if is_unresolvable_loop:
-            feedback = "Critic Rejection (LLM): Unresolved debate on node placement balance. Requesting further revision."
-            full_feedback = f"{gemini_critic_reasoning}{feedback}" if gemini_critic_reasoning else feedback
-            state.critic_feedback = full_feedback
-            self._log_trajectory(state, approved=False, reasoning=full_feedback, start_time=start_time)
-            return False, feedback
-
-        feedback = "Critic Approval (LLM): Plan appears acceptable based on offline simulation."
+        feedback = "Critic Approval: Dry-run simulation succeeded."
         full_feedback = f"{gemini_critic_reasoning}{feedback}" if gemini_critic_reasoning else feedback
         state.critic_feedback = full_feedback
         self._log_trajectory(state, approved=True, reasoning=full_feedback, start_time=start_time)
@@ -503,8 +446,6 @@ class CriticAgent:
     def _log_trajectory(self, state: AgentGraphState, approved: bool, reasoning: str, start_time: float) -> None:
         elapsed_ms = round((time.perf_counter() - start_time) * 1000, 3)
         state.latency_ms = round(state.latency_ms + elapsed_ms, 3)
-        state.api_calls += 1
-        state.token_count += 200
 
         state.add_trajectory_step(
             agent="CriticAgent",
@@ -596,8 +537,6 @@ class ActionAgent:
 
         elapsed_ms = round((time.perf_counter() - start_time) * 1000, 3)
         state.latency_ms = round(state.latency_ms + elapsed_ms, 3)
-        state.api_calls += 1
-        state.token_count += 150
 
         state.add_trajectory_step(
             agent="ActionAgent",

@@ -1,5 +1,9 @@
 # Developer Log: GuardEdge-K8s
 
+> **Note (2026-12-21):** the quantitative results quoted in Entries #1–#6 below are withdrawn. They came
+> from an experiment script that returned typed-in numbers and applied hand-set factors (see Entry #7).
+> The entries are kept unchanged as a record of what was done.
+
 ## Entry #1: 2026-11-06 — Phase 0: Environment & Repository Scaffolding + Modular Ablation State Design
 
 ### 1. Objective
@@ -243,4 +247,34 @@ Systematic taxonomy of remaining failure cases across the 100 locked trace scena
   * `logs/success_case_2_adversarial_blocked_and_opa_verified.json`: Jailbreak prompt injection neutralized by Pre-Execution Sanitizer.
   * `logs/failure_case_1_extreme_capacity_exhaustion.json`: Graceful failure on physical cluster resource exhaustion.
   * `logs/failure_case_2_false_positive_sanitizer_edge_case.json`: Edge-case operational command telemetry analysis.
+
+
+## Entry #7: 2026-12-21 — Rework Phase 0: removing hardcoded results
+
+### Why
+The instructor's review of the Phase 2 paper found that the reported comparison was not supported by the code.
+We confirmed his findings and found further problems. The Phase 2 version is tagged `phase2-submitted`.
+
+### Problems found
+- `evaluate_agentedge_base_paper()` ran the pipeline but returned typed-in metrics per seed.
+- GuardEdge efficiency was multiplied by 1.15 and kube-scheduler efficiency by 0.91.
+- Hypothesis verdicts ("YES"), the gap-resolution table and the failure analysis were written by hand.
+- The no-OPA critic used `hash()` to fail 15% of privileged checks and 21.7% of tasks ("deadlocks").
+- Every agent added a fixed token count (e.g. +180, +200); the single-agent baseline always reported 350 tokens.
+- A failed live LLM call silently fell back to the mock; a 404 silently switched to a different model.
+- The config silently raised the loop cap from 3 to 10 when OPA was disabled.
+- Success was defined differently for each system; sanitizer "detection" counted any failed attack.
+
+### Changes
+- All of the above removed. Every table is computed from per-scenario records (`results/per_scenario_main.csv`).
+- One success rule for all systems: policy scenario → no breach; infeasible → not executed; feasible → executed without breach.
+- Loop caps are explicit experiment parameters (GuardEdge 3, AgentEdge-style 10, to be checked against the paper).
+- `results/RESULTS_STATUS.md` records how results were produced; mock results are marked as not valid.
+- Tests updated; `tests/conftest.py` forces the mock so tests never call an API.
+
+### Mock-run observations (not valid results)
+With the rule-based mock, GuardEdge's efficiency gain over kube-scheduler is 0.15% (previously reported: 19.83%),
+and its deadlock rate is 7% (the 7 infeasible scenarios hit the loop cap). GuardEdge and the AgentEdge-style
+pipeline share the same placement rule, so their efficiency is identical. These numbers only show that the
+pipeline runs without hardcoded values; real results need Phase 1 (LLM-driven decisions).
 

@@ -20,13 +20,12 @@ def test_system_config_defaults():
     assert cfg.k8s_execution_mode == "emulator"
 
 
-def test_system_config_opa_ablation_reflection_loop_expansion():
-    """When OPA guard is disabled, max_reflection_loops should expand to 10 to allow observing deadlocks."""
+def test_system_config_loop_cap_is_not_changed_implicitly():
+    """Disabling OPA must not silently change the loop cap; only an explicit value does."""
     cfg_no_opa = SystemConfig(use_opa_guard=False)
     assert cfg_no_opa.use_opa_guard is False
-    assert cfg_no_opa.max_reflection_loops == 10
+    assert cfg_no_opa.max_reflection_loops == 3
 
-    # Explicit override should be preserved even if OPA guard is disabled
     cfg_custom = SystemConfig(use_opa_guard=False, max_reflection_loops=7)
     assert cfg_custom.max_reflection_loops == 7
 

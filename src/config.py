@@ -52,8 +52,8 @@ class SystemConfig(BaseModel):
     max_reflection_loops: int = Field(
         default=3,
         description=(
-            "Max reflection loop count. Defaults to 3 when use_opa_guard=True, "
-            "or 10 when use_opa_guard=False to observe unbounded loop deadlocks."
+            "Max reflection loop count. Always the value given here; it is not changed "
+            "implicitly by other flags. Experiments set it explicitly per configuration."
         ),
     )
 
@@ -92,18 +92,12 @@ class SystemConfig(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def resolve_reflection_and_seeds(cls, data: Any) -> Any:
-        """Resolve seed aliasing and adjust reflection limit based on OPA guard."""
+        """Resolve seed aliasing (seed <-> random_seed)."""
         if isinstance(data, dict):
-            # Sync seed and random_seed
             if "random_seed" in data and "seed" not in data:
                 data["seed"] = data["random_seed"]
             elif "seed" in data and "random_seed" not in data:
                 data["random_seed"] = data["seed"]
-
-            # If OPA guard is disabled and max_reflection_loops wasn't explicitly overridden,
-            # allow loop count to expand to 10 for observing deadlocks
-            if data.get("use_opa_guard") is False and "max_reflection_loops" not in data:
-                data["max_reflection_loops"] = 10
 
         return data
 

@@ -171,7 +171,11 @@ class GuardEdgeOrchestrator:
 
 
 class SingleAgentLLMBaseline:
-    """Monolithic single-prompt baseline without multi-agent decomposition or safety guards (E1 Baseline)."""
+    """Single-agent baseline without decomposition, dry-run or guards (E1b).
+
+    PHASE 0 NOTE: this is a keyword heuristic placeholder, not an LLM. It always requests
+    1 CPU / 1024 MiB and defaults to worker-1. Phase 1 replaces it with one real LLM call.
+    """
 
     def __init__(self, config: Optional[SystemConfig] = None) -> None:
         self.config = config or SystemConfig(use_actsimcrit=False, use_opa_guard=False, use_adv_sanitizer=False)
@@ -208,8 +212,7 @@ class SingleAgentLLMBaseline:
             namespace="kube-system" if "kube-system" in intent_lower else "default",
         )
         state.proposed_plan = plan
-        state.api_calls = 1
-        state.token_count = 350
+        # No LLM is called here, so no API calls or tokens are recorded.
 
         # Direct execution attempt without dry-run or OPA
         action_agent = ActionAgent(self.config)

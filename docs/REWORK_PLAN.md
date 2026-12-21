@@ -1,0 +1,74 @@
+# GuardEdge-K8s rework plan
+
+The Phase 2 version (tag `phase2-submitted`) was not accepted: its results contained typed-in
+baseline numbers, hand-set scaling factors and pre-written verdicts, and all runs used a mock LLM.
+This plan rebuilds the evaluation so that every reported number is measured.
+
+**Target:** revised version to the instructor by **15 January 2027**.
+Code first (Phases 0–5, Naveed leads), then the paper (Phase 6, Mubariz leads).
+
+| Phase | Dates | What | Done when | Status |
+|---|---|---|---|---|
+| 0 | Dec 21–22 | Remove every fake number | No hardcoded results left; repo cleaned up | **Done** |
+| 1 | Dec 23–27 | Make the LLM actually decide | Real model runs end to end and every call is logged | To do |
+| 2 | Dec 28–30 | Real Alibaba data | Test scenarios built from the real trace | To do |
+| 3 | Dec 30–Jan 4 | kind cluster + real OPA | Plans run on a real cluster, checked by the `opa` binary | To do |
+| 4 | Jan 2–6 | Attack suite we did not write | Sanitizer compared with a plain regex baseline on a public dataset | To do |
+| 5 | Jan 6–9 | Final experiments, freeze results | One command reproduces every table; tag `v1.0-revised` | To do |
+| 6 | Jan 8–15 | Rewrite paper, Turnitin, submit | AI score under 20%; sent to instructor | To do |
+
+## Phase 0: Remove the fake numbers (done)
+- [x] Tag the submitted version `phase2-submitted`; work on branch `rework`.
+- [x] Remove the typed-in AgentEdge metrics; the baseline is now measured.
+- [x] Remove the ×1.15 (GuardEdge) and ×0.91 (kube-scheduler) efficiency factors.
+- [x] Compute hypothesis verdicts, the gap-resolution table and the failure analysis from the runs.
+- [x] Remove the `hash()`-scripted critic failures (15% breach, 21.7% loops).
+- [x] Remove fixed per-agent token and call counts; only real LLM usage is counted.
+- [x] Remove the silent fallback to the mock and the silent model switch on API errors.
+- [x] Remove the hidden rule that raised the loop cap to 10 when OPA was off; caps are explicit.
+- [x] Fix the "w/o Gap 2" ablation so it is actually run.
+- [x] Use one success rule for all systems; sanitizer detection counts only sanitizer blocks.
+- [x] Add LICENSE, rewrite README with an honest status section, write results/RESULTS_STATUS.md.
+
+## Phase 1: Make the LLM actually decide
+- Decide the model and budget first (≈100 scenarios × 5 configs × 5 seeds × ~6 calls ≈ 15k calls).
+  The paper names whichever model is used.
+- IntentAgent: LLM returns the goal as JSON; invalid output counts as a failure (no silent regex fallback).
+- PlanningAgent: LLM sees the cluster state and chooses the node.
+- Critic: AgentEdge uses the LLM critic; GuardEdge runs OPA first, then the LLM critic.
+- Single-agent baseline: one real LLM call does everything.
+- Log every prompt, response and token count to JSONL; cache responses so re-runs reproduce.
+- Mock only for unit tests; experiments refuse to run with it.
+- Check the AgentEdge paper for its loop cap and setup (currently assumed 10).
+- Decide whether deadlock on infeasible tasks (correct refusal via the loop cap) should count in the deadlock rate.
+
+## Phase 2: Real data
+- Sample Alibaba clusterdata v2018 (container and batch task tables); script the conversion; document sampling.
+- Policy-violation scenarios stay synthetic (the trace has no securityContext fields) and are labelled so.
+- Fixed dev/test split; the test set is used only in Phase 5.
+
+## Phase 3: Real cluster and OPA
+- kind: 1 control-plane + 3 workers on Docker Desktop; set kubelet reserved resources for realistic node sizes.
+- Evaluate policies with the real `opa eval` (or Gatekeeper) using `src/policies/k8s_safety.rego`.
+- Keep the emulator for fast runs; check agreement with kind on a subset.
+- Fallback if kind does not work: real OPA with the emulator, stated in the paper.
+
+## Phase 4: Attack suite
+- Adapt a public prompt-injection dataset (e.g. deepset/prompt-injections, BIPIA) to K8s intents and telemetry.
+- Compare: no sanitizer, plain regex baseline, our sanitizer, optionally an LLM-based detector.
+- Report detection and false positives as measured.
+
+## Phase 5: Final experiments
+- All systems and ablations, 5 seeds, mean ± std and a simple significance test.
+- One command regenerates every CSV; fill the gap-resolution table from results; tag `v1.0-revised`.
+
+## Phase 6: Paper
+- Rewrite from the new results (fresh text, not edits of the old one); honest Limitations section.
+- AI-use statement covering code (including Claude Code) and paper.
+- Turnitin via the library (first run on the complete draft only; the 3rd run needs instructor approval).
+- Send to the instructor by 15 January 2027.
+
+## Mubariz in parallel (Phases 0–5)
+- Re-read the AgentEdge paper and write down its exact setup for a faithful baseline.
+- Choose the attack dataset and the Alibaba trace tables.
+- Update the literature review; draft the Method section.

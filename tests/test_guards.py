@@ -181,7 +181,7 @@ def test_hitl_approval_gate_telemetry_justification():
 
 
 def test_reflection_loop_guard_and_deadlock_detection():
-    """Verify deterministic reflection loop caps (3 for OPA enabled vs 10 for OPA disabled)."""
+    """Verify the reflection loop cap trips exactly at the configured limit."""
     # 1. OPA enabled: max_reflection_loops defaults to 3
     cfg_opa = SystemConfig(use_opa_guard=True)
     assert cfg_opa.max_reflection_loops == 3
@@ -193,11 +193,11 @@ def test_reflection_loop_guard_and_deadlock_detection():
     assert deadlock_3 is True
     assert "Deadlock detected" in msg_3
 
-    # 2. OPA disabled: max_reflection_loops expands to 10
-    cfg_no_opa = SystemConfig(use_opa_guard=False)
+    # 2. An explicit cap of 10 is honoured
+    cfg_no_opa = SystemConfig(use_opa_guard=False, max_reflection_loops=10)
     assert cfg_no_opa.max_reflection_loops == 10
 
-    # Iteration 3 does NOT trip deadlock when OPA is disabled
+    # Iteration 3 does NOT trip deadlock with a cap of 10
     deadlock_no_opa_3, _ = ReflectionLoopGuard.check_loop_limit(reflection_count=3, max_reflection_loops=cfg_no_opa.max_reflection_loops)
     assert deadlock_no_opa_3 is False
 
