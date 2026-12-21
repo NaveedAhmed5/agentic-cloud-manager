@@ -2,7 +2,7 @@
 
 This folder sets up a real Kubernetes cluster that mirrors the emulator in `src/k8s_env.py`. It is used to check
 the emulator against the real kube-scheduler (Part A) and to replay the agents' chosen nodes (Part B).
-**This folder currently holds only the environment.** No experiment runs here until the run v2 results have been checked.
+Run v2 has been checked (devlog #11), so Part A can run. Part B comes after Part A.
 
 ## Cluster
 
@@ -36,6 +36,24 @@ python phase3/kind_cluster.py check        # every worker must say OK
 python phase3/kind_cluster.py smoke        # exact fit runs, 1 more millicore / MiB is refused
 python phase3/kind_cluster.py down         # when finished; then stop the codespace
 ```
+
+## Part A: emulator vs real kube-scheduler
+
+```bash
+python phase3/kind_cluster.py up --recreate          # the cluster needs the scheduler profiles (added Dec 22)
+python phase3/part_a_scheduler.py --split dev --limit 3   # quick try, about 1 minute
+python phase3/part_a_scheduler.py                    # all 100 test scenarios, about 30-60 minutes
+```
+
+For each scenario, the background pods are put on their nodes, and the real scheduler places the scenario's
+pod twice: once with the default profile and once with the MostAllocated profile (`guardedge-mostallocated`,
+the documented bin-packing configuration). The result is compared with the emulator on the original sizes
+(the Phase 2 ground truth), the emulator on the scaled sizes, and a diagnostic model of the default scoring.
+Results: `phase3/out/part_a_<split>_results.csv`, `_summary.json`, `_summary.md`.
+
+Deliberate differences: the memory-pressure taint uses the key `guardedge.io/memory-pressure` (Kubernetes
+removes a hand-made `node.kubernetes.io/memory-pressure` taint), and policy-violation pods are scheduled
+without privileged / hostNetwork (the scheduler ignores them; OPA tests the policy part).
 
 `check` writes `phase3/out/cluster_check.json` (gitignored; copied into the results release later).
 No API keys and no `.env` are needed or used here.

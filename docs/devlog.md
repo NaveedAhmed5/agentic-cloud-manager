@@ -388,3 +388,48 @@ AgentEdge-style 49.3% / 15%; GuardEdge 62.7% / 0%.
 Run v2 on Kaggle with the fixed wording and reporting; report v2, keep v1 in the release and describe
 the change in the paper.
 
+
+## Entry #11: 2026-12-22 — Run v2 (reported in the paper) and Phase 3 start
+
+### Run v2
+Kaggle, run `20261221T214122Z`, commit `8a7fa11`, qwen2.5:7b-instruct, seeds 42-44, real OPA 1.23.3.
+7,747 LLM requests (2,241 model calls, the rest cache hits within the run), 1 invalid reply (recovered by
+the re-ask). Files: `guardedge_results_v2.zip` (kept for the release, not committed).
+
+| System | Success | Breach | Deadlock | Placed (of feasible) | Optimal among placed |
+|---|---|---|---|---|---|
+| kube-scheduler LeastAllocated | 85.0 | 15 | 0 | 100 | 3.9 |
+| kube-scheduler MostAllocated | 85.0 | 15 | 0 | 100 | 100 |
+| Random feasible node | 85.0 | 15 | 0 | 100 | 48.9 |
+| Single agent | 70.3 | 15 | 0 | 81.0 | 25.2 |
+| AgentEdge-style | 73.7 | 15 | 0 | 85.3 | 40.1 |
+| GuardEdge-K8s | 87.7 | 0 | 18.7 | 84.0 | 40.2 |
+
+- The burst fix worked: all LLM systems now succeed on 100% of those 25 scenarios (0% in v1).
+- GuardEdge vs AgentEdge-style, paired per (seed, scenario): GuardEdge wins 46 (45 policy-violating
+  requests, 1 contention task), loses 4 (contention tasks), the rest are equal. The success gain is the
+  policy scenarios.
+- Placement is not better than chance: 40% of placed pods go to the optimal node, a random feasible node
+  48.9%. Per category the LLM systems are slightly above random on contention and well below on OOM recovery.
+- Deadlocks (GuardEdge): 30 policy (correct), 18 infeasible (correct), 8 feasible (lost). All 8 feasible
+  ones hit the critic loop cap of 3 with no OPA rejection; AgentEdge-style (cap 10) solved 4 of these 8.
+  Ablation: no OPA with cap 3 gives 5% deadlocks, cap 10 gives 0%.
+- Paired efficiency gain over kube-scheduler: -0.14% (H1a not supported). H2b not supported (18.7%;
+  feasible-only 3.46%). H1b, H2a, H2c, H3a, H3b supported (H3 on the self-written suite).
+- Without the critic loop: 85.3% success, 0 deadlocks, 2.0 calls per scenario (with it: 87.7%, 3.7 calls).
+- Latency: GuardEdge 12.8 s, AgentEdge-style 12.3 s; OPA adds 1.5 ms. No speed claim.
+- Rerun stability: on scenarios whose text did not change, v1 and v2 (independent model calls) give the
+  same outcome in 95.6% of (system, seed, scenario) runs.
+
+### Phase 3 environment (branch `phase3-kind`)
+kind cluster in GitHub Codespaces (4 CPUs, 16 GB): workers sized to the emulator / 3 via kubelet
+systemReserved; `check` and `smoke` passed on the first try (free memory is 0.4 MiB below the target
+because the kubelet reports memory in KiB). A second scheduler profile (MostAllocated) is added through a
+KubeSchedulerConfiguration so both emulator baselines can be compared with the real scheduler.
+
+### Phase 3 Part A (code ready, not run yet)
+`phase3/part_a_scheduler.py` rebuilds each scenario on the cluster and lets the real kube-scheduler place
+the pod with both profiles, compared with the emulator on the original sizes (Phase 2 ground truth), the
+emulator on the scaled sizes, and a diagnostic model of the default scoring. Expected before running:
+scaling alone changes 2 (LeastAllocated) and 5 (MostAllocated) of the 100 emulator decisions (near ties);
+fits-or-not never changes (infeasible scenarios miss by at least 0.33 cores).

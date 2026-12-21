@@ -50,6 +50,30 @@ SMOKE_NS = "guardedge-env-check"
 PAUSE_IMAGE = "registry.k8s.io/pause:3.10"
 CP_TAINT = "node-role.kubernetes.io/control-plane"
 
+# Second scheduler profile: the documented bin-packing setup (NodeResourcesFit with MostAllocated).
+# The default profile is left exactly as kubeadm configures it.
+MOST_PROFILE = "guardedge-mostallocated"
+SCHED_CONFIG_PATH = "/etc/kubernetes/guardedge-scheduler.yaml"
+SCHED_MANIFEST = "/etc/kubernetes/manifests/kube-scheduler.yaml"
+SCHED_CONFIG = f"""apiVersion: kubescheduler.config.k8s.io/v1
+kind: KubeSchedulerConfiguration
+clientConnection:
+  kubeconfig: /etc/kubernetes/scheduler.conf
+profiles:
+- schedulerName: default-scheduler
+- schedulerName: {MOST_PROFILE}
+  pluginConfig:
+  - name: NodeResourcesFit
+    args:
+      scoringStrategy:
+        type: MostAllocated
+        resources:
+        - name: cpu
+          weight: 1
+        - name: memory
+          weight: 1
+"""
+
 KIND_CONFIG = f"""kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 name: {CLUSTER}
@@ -136,6 +160,23 @@ def set_system_reserved(config_yaml: str, cpu_m: int, mem_mi: int) -> str:
     return "\n".join(kept) + "\n"
 
 
+def patch_scheduler_manifest(manifest_yaml: str) -> str:
+    """Make the kube-scheduler static pod read SCHED_CONFIG_PATH (idempotent).
+    --kubeconfig and --leader-elect move into the config file, so those flags are removed."""
+    import yaml
+    doc = yaml.safe_load(manifest_yaml)
+    spec = doc["spec"]
+    c = spec["containers"][0]
+    cmd = [a for a in c["command"] if not a.startswith(("--kubeconfig=", "--leader-elect=", "--config="))]
+    cmd.append(f"--config={SCHED_CONFIG_PATH}")
+    c["command"] = cmd
+    vol = {"name": "guardedge-scheduler-config", "hostPath": {"path": SCHED_CONFIG_PATH, "type": "File"}}
+    mnt = {"name": "guardedge-scheduler-config", "mountPath": SCHED_CONFIG_PATH, "readOnly": True}
+    spec["volumes"] = [v for v in spec.get("volumes", []) if v.get("name") != vol["name"]] + [vol]
+    c["volumeMounts"] = [m for m in c.get("volumeMounts", []) if m.get("name") != mnt["name"]] + [mnt]
+    return yaml.safe_dump(doc, sort_keys=False)
+
+
 # =============================================================================
 # Cluster access
 # =============================================================================
@@ -217,6 +258,37 @@ def wait_allocatable(node: str, before: tuple[int, int], timeout: float = 120.0)
     raise SystemExit(f"{node}: kubelet did not report the new allocatable within {timeout:.0f}s")
 
 
+def scheduler_uses_config() -> bool:
+    pods = kubectl_json("get", "pods", "-n", "kube-system", "-l", "component=kube-scheduler")["items"]
+    if not pods:
+        return False
+    p = pods[0]
+    cmd = p["spec"]["containers"][0].get("command", [])
+    ready = any(c.get("type") == "Ready" and c.get("status") == "True"
+                for c in p.get("status", {}).get("conditions", []) or [])
+    return f"--config={SCHED_CONFIG_PATH}" in cmd and ready
+
+
+def configure_scheduler_profiles(timeout: float = 180.0) -> None:
+    """Add the MostAllocated profile next to the default one (kube-scheduler restarts once)."""
+    cp = f"{CLUSTER}-control-plane"
+    run(["docker", "exec", "-i", cp, "sh", "-c", f"cat > {SCHED_CONFIG_PATH}"], input_text=SCHED_CONFIG)
+    manifest = run(["docker", "exec", cp, "cat", SCHED_MANIFEST])
+    tmp = "/etc/kubernetes/guardedge-kube-scheduler.tmp"  # same filesystem, outside the manifests folder
+    run(["docker", "exec", "-i", cp, "sh", "-c", f"cat > {tmp} && mv {tmp} {SCHED_MANIFEST}"],
+        input_text=patch_scheduler_manifest(manifest))
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        time.sleep(5)
+        try:
+            if scheduler_uses_config():
+                return
+        except SystemExit:
+            pass
+    raise SystemExit("kube-scheduler did not come back with the profile config; "
+                     f"see: docker exec {cp} crictl logs $(docker exec {cp} crictl ps -q --name kube-scheduler)")
+
+
 def pin_addons_to_control_plane() -> None:
     patch = json.dumps({"spec": {"template": {"spec": {
         "nodeSelector": {CP_TAINT: ""},
@@ -250,6 +322,8 @@ def cmd_up(scale: float, recreate: bool) -> None:
         kubectl("label", "node", kind_name, f"{LABEL}={emu_name}", "--overwrite")
     print("Moving CoreDNS and the local-path provisioner to the control-plane ...")
     pin_addons_to_control_plane()
+    print(f"Adding the scheduler profile '{MOST_PROFILE}' (MostAllocated) next to the default one ...")
+    configure_scheduler_profiles()
 
     targets = scaled_targets(scale)
     for emu_name, node in workers.items():
@@ -303,9 +377,13 @@ def cmd_check(scale: float) -> bool:
           if CP_TAINT in n["metadata"]["labels"]]
     cp_taints = node_status(cp[0])["taints"] if cp else []
     print(f"control-plane {cp[0] if cp else '?'}: taints {cp_taints}")
+    profiles_ok = scheduler_uses_config()
+    ok_all &= profiles_ok
+    print(f"scheduler profiles default-scheduler + {MOST_PROFILE}: {'OK' if profiles_ok else 'MISSING (run up --recreate)'}")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     info = {"cluster": CLUSTER, "node_image": NODE_IMAGE, "scale": scale, "workers": rows,
-            "control_plane_taints": cp_taints, "kubectl_client": run(["kubectl", "version", "--client"]).strip(),
+            "control_plane_taints": cp_taints, "scheduler_profiles": ["default-scheduler", MOST_PROFILE],
+            "scheduler_profiles_ok": profiles_ok, "scheduler_config": SCHED_CONFIG, "kubectl_client": run(["kubectl", "version", "--client"]).strip(),
             "kind": run(["kind", "version"]).strip(), "all_ok": ok_all}
     (OUT_DIR / "cluster_check.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
     print(f"\n{'ALL WORKERS MATCH THE TARGETS' if ok_all else 'SOME WORKERS DO NOT MATCH'} "
@@ -313,10 +391,12 @@ def cmd_check(scale: float) -> bool:
     return ok_all
 
 
-def _pod(name: str, node_label: str, cpu_m: int, mem_mi: int) -> dict[str, Any]:
+def _pod(name: str, node_label: str, cpu_m: int, mem_mi: int,
+         scheduler: str = "default-scheduler") -> dict[str, Any]:
     return {"apiVersion": "v1", "kind": "Pod",
             "metadata": {"name": name, "namespace": SMOKE_NS},
-            "spec": {"nodeSelector": {LABEL: node_label}, "terminationGracePeriodSeconds": 0,
+            "spec": {"schedulerName": scheduler, "nodeSelector": {LABEL: node_label},
+                     "terminationGracePeriodSeconds": 0,
                      "containers": [{"name": "pause", "image": PAUSE_IMAGE,
                                      "resources": {"requests": {"cpu": f"{cpu_m}m", "memory": f"{mem_mi}Mi"}}}]}}
 
@@ -357,6 +437,11 @@ def cmd_smoke() -> bool:
             ok &= good
             print(f"{emu}: fill {resource} -> {r1[0]}; then +1 -> {r2[0]} "
                   f"({r2[1][:80]}) {'OK' if good else 'UNEXPECTED'}")
+        kubectl("apply", "-f", "-", input_text=json.dumps(_pod("most-profile", "worker-1", 1, 1, MOST_PROFILE)))
+        r3 = _wait_pod("most-profile")
+        good = r3 == ("scheduled", workers["worker-1"])
+        ok &= good
+        print(f"worker-1: pod for scheduler '{MOST_PROFILE}' -> {r3[0]} {'OK' if good else 'UNEXPECTED'}")
     finally:
         kubectl("delete", "namespace", SMOKE_NS, "--wait=false", check=False)
     print("SMOKE TEST PASSED" if ok else "SMOKE TEST FAILED")

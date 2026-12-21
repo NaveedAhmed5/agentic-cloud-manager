@@ -67,7 +67,9 @@ Code first (Phases 0–5, Naveed leads), then the paper (Phase 6, Mubariz leads)
 ## Phase 3: Real cluster and OPA
 - kind: 1 control-plane + 3 workers on GitHub Codespaces (4-core / 16 GB); set kubelet reserved resources for realistic node sizes.
 - [x] Environment (Dec 22, branch `phase3-kind`): `.devcontainer/`, `phase3/setup_tools.sh` (pinned, sha256-checked kind v0.33.0, kubectl v1.37.4, OPA v1.23.3), `phase3/kind_cluster.py` (up / check / smoke / down). Workers = emulator sizes / 3 (2667m/5461Mi, 1333m/2731Mi x2).
-- [ ] Part A: real kube-scheduler vs emulator on the scenarios (scaled /3). Part B: replay the agents' chosen nodes with a nodeSelector (needs run v2). Not started until run v2 is checked.
+- [x] Run v2 checked (Dec 22, devlog #11): it is the Phase 2 result for the paper.
+- [ ] Part A: real kube-scheduler (default and MostAllocated profiles) vs emulator on the 100 test scenarios (scaled /3): `phase3/part_a_scheduler.py` (code ready).
+- [ ] Part B: replay the agents' chosen nodes from run v2 with a nodeSelector.
 - [x] Evaluate policies with the real OPA (`opa run --server`) using `src/policies/k8s_safety.rego` (done early, Dec 22; also in the Kaggle notebook).
 - Keep the emulator for fast runs; check agreement with kind on a subset.
 - Fallback if kind does not work: real OPA with the emulator, stated in the paper.
