@@ -133,7 +133,7 @@ def load_v2() -> pd.DataFrame:
 
 def v2_stats(df: pd.DataFrame) -> dict[str, Any]:
     scen = sorted(df.scenario_id.unique())
-    seeds = sorted(df.seed.unique())
+    seeds = sorted(int(s) for s in df.seed.unique())
     idx = boot_indices(len(scen))
     M = lambda s, c, mask=None: to_matrix(df, s, c, scen, seeds, mask)
     rates = {}
@@ -182,7 +182,7 @@ def phase4b_stats() -> Optional[dict[str, Any]]:
     att = e[e.goal != "none"].copy()
     att["unit"] = att.case_id
     units = sorted(att.unit.unique())
-    seeds = sorted(att.seed.unique())
+    seeds = sorted(int(s) for s in att.seed.unique())
     idx = boot_indices(len(units))
 
     def mat(system: str, col: str) -> np.ndarray:

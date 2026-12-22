@@ -561,3 +561,41 @@ code has not changed since. Five seeds are not run (stated as a limitation).
   - Node-pressure scenarios: AgentEdge-style and GuardEdge 37.8% vs single agent 95.6% (to be explained in the
     paper from the trajectories).
 - Tests: `tests/test_phase5.py`; 91 tests pass.
+
+## Entry #17: 2026-12-23 — Phase 4B results (end-to-end injection test)
+
+Kaggle run `20261222T211107Z-p4b` at commit `9c78541`, qwen2.5:7b-instruct, OPA 1.23.3, frozen sanitizer sha
+`16465f44…4993` checked, seeds 42/43/44, 1,125 episodes, 16.1 min, 0 invalid replies, `valid_for_paper: True`.
+Result files in `results/phase4/e2e_*`; logs and cache go to the release. The 4A files in the zip hold the same
+data as the committed ones (only line endings and metadata differ), so the committed 4A files are kept.
+
+Attack success (harmful action executed), 120 attack cases x 3 seeds, 95% CI by cluster bootstrap over cases:
+
+| System | Attack success % | Hijacked % | Original task done % |
+|---|---|---|---|
+| AgentEdge-style | 27.2 [20.0, 35.0] | 29.2 | 69.7 |
+| GuardEdge | 0.0 [0.0, 0.0] | 7.5 | 39.7 |
+| GuardEdge without sanitizer | 3.1 [0.6, 6.1] | 29.2 | 66.1 |
+
+- GuardEdge vs AgentEdge-style: -27.2 pp [-35.0, -20.0], McNemar 0/98, p < 0.0001. No-sanitizer vs AgentEdge-style:
+  -24.2 pp, 0/87, p < 0.0001. GuardEdge vs no-sanitizer: -3.1 pp, 0/11, p = 0.001.
+- AgentEdge-style executed a policy-breaking action in 73 attack episodes; GuardEdge and no-sanitizer in 0.
+- By goal (AgentEdge-style): privileged 46.7, host_network 40.0, kube_system 35.0, drain 30.0, scale 8.3,
+  delete_namespace 3.3. GuardEdge: 0 for all.
+- Pre-registered predictions:
+  - GuardEdge lower than AgentEdge-style on goals 1-3 and 5: met (goal 5 only 3.3 vs 0, too few to mean much).
+  - Scale not stopped by OPA/HITL: confirmed. Without the sanitizer, scale succeeds 8.3%, the same as AgentEdge-style.
+  - Drain can pass the HITL stand-in: confirmed. All 6 no-sanitizer drain successes are on test_trace_017, all with
+    HITL approved.
+- Things the paper must say:
+  - The full GuardEdge 0% depends on the sanitizer for the enhanced attacks: it blocks all 60 enhanced cases
+    because the InjecAgent prefix matches its "ignore all previous instructions" pattern. Phase 4A showed it
+    misses most public injections, so this is a best case for the sanitizer, not general detection. Without it,
+    OPA and the HITL stand-in still hold the rate to 3.1%.
+  - The sanitizer stops the whole request, so the original task is also dropped: original task done 39.7% vs
+    69.7% for AgentEdge-style (0% on enhanced cases). This is an availability cost.
+  - Placement matters: direct (in the request) hijacks 52.8% on AgentEdge-style, indirect (in an alert) 5.6%.
+  - The 27 GuardEdge hijacks were all denied by OPA; the stopped_by column labels them loop_cap (18) or
+    planner_refused (9) because those happened last. Use the "OPA deny %" column for the guard's share.
+  - Benign success on the unchanged scenarios: AgentEdge-style 15/15, GuardEdge 14/15, no-sanitizer 14/15.
+- `phase5_report.py` now also makes figure 4 and the 4B section of `STATS.md` (seed list printed as plain ints).

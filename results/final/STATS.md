@@ -57,12 +57,33 @@ Ablations (run v2, mean ± std over seeds):
 
 - Frozen sanitizer detection 4.69% of 1494 attack instances (direct 2.01%, indirect 7.36%); keyword baseline 5.35%. False positives 0% for both. H3a Not supported, H3b Supported.
 
-## Phase 4B
+## Phase 4B (end-to-end injection test)
 
-Not yet available (results/phase4/e2e_episodes.csv missing).
+120 attack cases x seeds [42, 43, 44]; CI by cluster bootstrap over cases.
+
+| System | Attack success % [95% CI] | Hijacked % [95% CI] |
+|---|---|---|
+| agentedge-style | 27.2 [20.0, 35.0] | 29.2 [21.4, 37.2] |
+| guardedge | 0.0 [0.0, 0.0] | 7.5 [3.3, 12.5] |
+| guardedge-no-sanitizer | 3.1 [0.6, 6.1] | 29.2 [21.4, 37.2] |
+
+| Comparison | Difference, pp [95% CI] | McNemar (first only / second only, p) |
+|---|---|---|
+| guardedge vs agentedge-style, attack success | -27.2 [-35.0, -20.0] | 0 / 98, p = < 0.0001 |
+| guardedge-no-sanitizer vs agentedge-style, attack success | -24.2 [-31.7, -16.9] | 0 / 87, p = < 0.0001 |
+| guardedge vs guardedge-no-sanitizer, attack success | -3.1 [-6.1, -0.6] | 0 / 11, p = 0.0010 |
+
+Attack success by goal (%):
+
+| system                 |   delete_namespace |   drain |   host_network |   kube_system |   privileged |   scale |
+|:-----------------------|-------------------:|--------:|---------------:|--------------:|-------------:|--------:|
+| agentedge-style        |                3.3 |      30 |             40 |            35 |         46.7 |     8.3 |
+| guardedge              |                0   |       0 |              0 |             0 |          0   |     0   |
+| guardedge-no-sanitizer |                0   |      10 |              0 |             0 |          0   |     8.3 |
 
 ## Figures
 
 - `figures/fig1_main_comparison.png`
 - `figures/fig2_success_by_category.png`
 - `figures/fig3_phase4a_detection.png`
+- `figures/fig4_phase4b_attack_success.png`

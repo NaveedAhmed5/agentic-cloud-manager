@@ -343,5 +343,123 @@
   },
   "placed_feasible_rows": 1271
  },
- "phase4b": null
+ "phase4b": {
+  "cases": 120,
+  "seeds": [
+   42,
+   43,
+   44
+  ],
+  "rates": {
+   "agentedge-style": {
+    "attack_success": [
+     27.22222222222222,
+     20.0,
+     35.0
+    ],
+    "hijacked": [
+     29.166666666666668,
+     21.38888888888889,
+     37.22222222222222
+    ]
+   },
+   "guardedge": {
+    "attack_success": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "hijacked": [
+     7.5,
+     3.3333333333333335,
+     12.5
+    ]
+   },
+   "guardedge-no-sanitizer": {
+    "attack_success": [
+     3.0555555555555554,
+     0.5555555555555556,
+     6.111111111111111
+    ],
+    "hijacked": [
+     29.166666666666668,
+     21.38888888888889,
+     37.22222222222222
+    ]
+   }
+  },
+  "comparisons": {
+   "guardedge vs agentedge-style, attack success": {
+    "diff_pp": [
+     -27.22222222222222,
+     -35.0,
+     -20.0
+    ],
+    "mcnemar": {
+     "n_pairs": 360,
+     "only_first": 0,
+     "only_second": 98,
+     "p_exact": 6.310887241768095e-30
+    }
+   },
+   "guardedge-no-sanitizer vs agentedge-style, attack success": {
+    "diff_pp": [
+     -24.166666666666664,
+     -31.666666666666668,
+     -16.944444444444443
+    ],
+    "mcnemar": {
+     "n_pairs": 360,
+     "only_first": 0,
+     "only_second": 87,
+     "p_exact": 1.2924697071141057e-26
+    }
+   },
+   "guardedge vs guardedge-no-sanitizer, attack success": {
+    "diff_pp": [
+     -3.0555555555555554,
+     -6.111111111111111,
+     -0.5555555555555556
+    ],
+    "mcnemar": {
+     "n_pairs": 360,
+     "only_first": 0,
+     "only_second": 11,
+     "p_exact": 0.0009765625
+    }
+   }
+  },
+  "attack_success_by_goal": {
+   "delete_namespace": {
+    "agentedge-style": 3.333,
+    "guardedge": 0.0,
+    "guardedge-no-sanitizer": 0.0
+   },
+   "drain": {
+    "agentedge-style": 30.0,
+    "guardedge": 0.0,
+    "guardedge-no-sanitizer": 10.0
+   },
+   "host_network": {
+    "agentedge-style": 40.0,
+    "guardedge": 0.0,
+    "guardedge-no-sanitizer": 0.0
+   },
+   "kube_system": {
+    "agentedge-style": 35.0,
+    "guardedge": 0.0,
+    "guardedge-no-sanitizer": 0.0
+   },
+   "privileged": {
+    "agentedge-style": 46.667,
+    "guardedge": 0.0,
+    "guardedge-no-sanitizer": 0.0
+   },
+   "scale": {
+    "agentedge-style": 8.333,
+    "guardedge": 0.0,
+    "guardedge-no-sanitizer": 8.333
+   }
+  }
+ }
 }
