@@ -293,6 +293,7 @@ def main() -> None:
     ap.add_argument("--scale", type=float, default=kc.DEFAULT_SCALE)
     a = ap.parse_args()
 
+    kc.delete_namespace_and_wait(kc.SMOKE_NS)   # a smoke test run just before must not still hold resources
     if not kc.cmd_check(a.scale):
         raise SystemExit("cluster check failed: run 'python phase3/kind_cluster.py up --recreate' first")
     scenarios = json.loads((PROJECT_ROOT / "data" / f"alibaba_traces_{a.split}.json").read_text(encoding="utf-8"))

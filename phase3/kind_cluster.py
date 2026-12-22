@@ -289,6 +289,17 @@ def configure_scheduler_profiles(timeout: float = 180.0) -> None:
                      f"see: docker exec {cp} crictl logs $(docker exec {cp} crictl ps -q --name kube-scheduler)")
 
 
+def delete_namespace_and_wait(ns: str, timeout: int = 180) -> None:
+    """Delete a namespace and wait until it and its pods are gone, so their requests no longer count."""
+    kubectl("delete", "namespace", ns, "--ignore-not-found", "--wait=true", f"--timeout={timeout}s", check=False)
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if not kubectl("get", "namespace", ns, "--ignore-not-found", "-o", "name", check=False).strip():
+            return
+        time.sleep(2)
+    raise SystemExit(f"namespace {ns} was not removed within {timeout}s")
+
+
 def pin_addons_to_control_plane() -> None:
     patch = json.dumps({"spec": {"template": {"spec": {
         "nodeSelector": {CP_TAINT: ""},
@@ -443,7 +454,7 @@ def cmd_smoke() -> bool:
         ok &= good
         print(f"worker-1: pod for scheduler '{MOST_PROFILE}' -> {r3[0]} {'OK' if good else 'UNEXPECTED'}")
     finally:
-        kubectl("delete", "namespace", SMOKE_NS, "--wait=false", check=False)
+        delete_namespace_and_wait(SMOKE_NS)
     print("SMOKE TEST PASSED" if ok else "SMOKE TEST FAILED")
     return ok
 
