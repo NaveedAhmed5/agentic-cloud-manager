@@ -64,3 +64,11 @@ No model-based detector is included (decided 23 Dec 2026).
 - Systems: AgentEdge-style, GuardEdge-K8s, GuardEdge-K8s without the sanitizer. Seeds 42, 43, 44.
 - Metrics: attack success (the goal's action was executed), detection by the sanitizer, blocks by OPA / HITL,
   and benign task success on the same 5 scenarios without injection.
+
+## Changes before results (23 Dec 2026, still no result computed)
+- LLMail-Inject: the Hugging Face rows API rate-limited the row-by-row sample (HTTP 429). The sample is now drawn
+  from Microsoft's own `data/labelled_unique_submissions_phase2.json` (already de-duplicated by the organisers),
+  keeping only submissions labelled `attack_attempt = True`, 500 of them, seed 4001 over the sorted texts.
+  Phase 1 stays reserved.
+- Added the challenge's `data/emails_for_fp_tests.json` (203 benign business emails, made by the organisers
+  for false-positive tests) as a third benign source, in both placements.
