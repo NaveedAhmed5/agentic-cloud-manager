@@ -26,7 +26,9 @@ Differences from the emulator scenarios, by design (reported, not hidden)
 - Policy-violation scenarios are scheduled without privileged / hostNetwork (the scheduler does not look at them;
   the policy part is OPA's job, tested elsewhere).
 
-Run:  python phase3/part_a_scheduler.py [--split test|dev] [--limit N]
+Run:  python phase3/part_a_scheduler.py [--split test|dev] [--limit N] [--fresh]
+Progress is saved after every scenario; running the same command again continues where it stopped
+(only if the node sizes are the same), --fresh starts over.
 Writes phase3/out/part_a_<split>_results.csv, part_a_<split>_summary.json and part_a_<split>_summary.md
 """
 
@@ -291,6 +293,7 @@ def main() -> None:
     ap.add_argument("--split", choices=["test", "dev"], default="test")
     ap.add_argument("--limit", type=int, default=None, help="only the first N scenarios (quick try)")
     ap.add_argument("--scale", type=float, default=kc.DEFAULT_SCALE)
+    ap.add_argument("--fresh", action="store_true", help="ignore saved progress and start from the first scenario")
     a = ap.parse_args()
 
     kc.delete_namespace_and_wait(kc.SMOKE_NS)   # a smoke test run just before must not still hold resources
@@ -307,11 +310,20 @@ def main() -> None:
     info = measure_nodes(workers)
     free = {n: info[n]["free"] for n in WORKERS}
 
-    rows: list[dict[str, Any]] = []
+    kc.OUT_DIR.mkdir(parents=True, exist_ok=True)
+    progress = kc.OUT_DIR / f"part_a_{a.split}_progress.jsonl"
+    header = {"split": a.split, "scale": a.scale, "free": {n: list(free[n]) for n in WORKERS}}
+    rows, done = load_progress(progress, header, a.fresh)
+    # rewrite the file with only complete scenarios, so a half-saved scenario is redone cleanly
+    progress.write_text("".join(json.dumps(x) + "\n" for x in [{"header": header}] + [{"row": r} for r in rows]),
+                        encoding="utf-8")
     t0 = time.time()
-    print(f"\nPart A on {len(scenarios)} {a.split} scenarios x {len(PROFILES)} scheduler profiles")
+    print(f"\nPart A on {len(scenarios)} {a.split} scenarios x {len(PROFILES)} scheduler profiles"
+          + (f" ({len(done)} already done, resuming)" if done else ""))
     try:
         for i, sc in enumerate(scenarios, 1):
+            if sc["scenario_id"] in done:
+                continue
             ss = scaled_scenario(sc, a.scale)
             gt = sc["ground_truth"]
             emu = emulator_scaled(ss, free)
@@ -352,6 +364,8 @@ def main() -> None:
                     row["agree_node_scaled"] = k8s == emu[prof]
                     row["agree_model"] = (k8s in model[prof]) if k8s else (not model[prof])
                 rows.append(row)
+                with open(progress, "a", encoding="utf-8") as f:
+                    f.write(json.dumps({"row": row}) + "\n")
                 line.append(f"{prof}: real={k8s or '-'} emu={orig_node or '-'}"
                             f"{'' if err or row['agree_node_orig'] else ' DIFF'}")
             print(f"[{i:3d}/{len(scenarios)}] {sc['scenario_id']} {sc['category']:20} "
@@ -364,7 +378,7 @@ def main() -> None:
     stable = all(after[n]["free"] == info[n]["free"] for n in WORKERS)
     summary = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "split": a.split, "scenarios": len(scenarios), "scale": a.scale, "minutes": round((time.time() - t0) / 60, 1),
+        "split": a.split, "scenarios": len(scenarios), "scale": a.scale, "minutes_this_session": round((time.time() - t0) / 60, 1),
         "node_image": kc.NODE_IMAGE, "scheduler_config": kc.SCHED_CONFIG,
         "server_version": kc.kubectl("version", "-o", "json", check=False),
         "nodes": {n: {k: v for k, v in info[n].items() if k != "free"} | {"free_cpu_m": info[n]["free"][0],
@@ -374,7 +388,8 @@ def main() -> None:
         "taint_key_used": TAINT_KEY,
         "by_profile": summarize(rows),
     }
-    kc.OUT_DIR.mkdir(parents=True, exist_ok=True)
+    ids = {sc["scenario_id"] for sc in scenarios}
+    rows = [r for r in rows if r["scenario_id"] in ids]
     stem = kc.OUT_DIR / f"part_a_{a.split}"
     with open(f"{stem}_results.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
@@ -383,6 +398,23 @@ def main() -> None:
     Path(f"{stem}_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     Path(f"{stem}_summary.md").write_text(summary_markdown(summary), encoding="utf-8")
     print(summary_markdown(summary))
+
+
+def load_progress(path: Path, header: dict[str, Any], fresh: bool) -> tuple[list[dict[str, Any]], set[str]]:
+    """Rows saved by an earlier, interrupted run with the same split, scale and node sizes.
+    A scenario counts as done only when the rows of all profiles were saved."""
+    if fresh or not path.exists():
+        return [], set()
+    lines = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    if not lines or lines[0].get("header") != header:
+        print(f"saved progress in {path.name} is from a different setup; starting from the first scenario")
+        return [], set()
+    rows = [x["row"] for x in lines[1:] if "row" in x]
+    count: dict[str, int] = {}
+    for r in rows:
+        count[r["scenario_id"]] = count.get(r["scenario_id"], 0) + 1
+    done = {sid for sid, c in count.items() if c == len(PROFILES)}
+    return [r for r in rows if r["scenario_id"] in done], done
 
 
 def summary_markdown(s: dict[str, Any]) -> str:
@@ -398,7 +430,7 @@ def summary_markdown(s: dict[str, Any]) -> str:
                      f"{r['node_agreement_vs_emulator_original_pct']} % | {r['node_agreement_vs_emulator_scaled_pct']} % | "
                      f"{r['real_node_among_model_top_pct']} % |")
     lines += ["", f"Nodes unchanged after the run: {s['nodes_unchanged_after_run']}. "
-              f"Run time {s['minutes']} min.", ""]
+              f"Run time (last session) {s['minutes_this_session']} min.", ""]
     for prof, r in s["by_profile"].items():
         if r["disagreements_vs_original"]:
             lines.append(f"## Disagreements, {names[prof]} ({len(r['disagreements_vs_original'])}, "

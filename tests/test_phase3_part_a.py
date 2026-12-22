@@ -149,3 +149,17 @@ def test_summarize_counts_and_excludes_setup_errors():
     assert s["feasibility_agreement_vs_emulator_original_pct"] == 100.0
     assert s["node_agreement_vs_emulator_original_pct"] == 50.0
     assert [d["scenario_id"] for d in s["disagreements_vs_original"]] == ["s2"]
+
+
+def test_load_progress_resumes_only_complete_scenarios(tmp_path):
+    header = {"split": "test", "scale": 3, "free": {"worker-1": [2667, 1]}}
+    p = tmp_path / "progress.jsonl"
+    lines = [{"header": header},
+             {"row": {"scenario_id": "s1", "profile": "least"}}, {"row": {"scenario_id": "s1", "profile": "most"}},
+             {"row": {"scenario_id": "s2", "profile": "least"}}]          # s2 was cut off half-way
+    p.write_text("\n".join(json.dumps(x) for x in lines) + "\n", encoding="utf-8")
+    rows, done = pa.load_progress(p, json.loads(json.dumps(header)), fresh=False)
+    assert done == {"s1"} and len(rows) == 2
+    assert pa.load_progress(p, header, fresh=True) == ([], set())
+    other = dict(header, free={"worker-1": [2666, 1]})                    # cluster sized differently: start over
+    assert pa.load_progress(p, other, fresh=False) == ([], set())
