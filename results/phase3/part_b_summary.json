@@ -1,0 +1,57 @@
+{
+  "generated_at_utc": "2026-12-22T17:38:49+00:00",
+  "source_run": {
+    "run_id": "20261221T214122Z",
+    "git_commit": "8a7fa11",
+    "sources": {
+      "per_scenario_main.csv": "954926593bac38fa4999d5f5c97cd6ef3dbe86ae750c9edcc927c717697d4563",
+      "20261221T214122Z.jsonl": "fdc0c2ae45faf01200271044ecb64513301dd927d40700b14528554ef88d0b73",
+      "alibaba_traces_test.json": "1645295effdefd3654d73355d6b9cb4ed224a42ed3a702f040204fe3ea71c0cd"
+    }
+  },
+  "scale": 3,
+  "pairs": 142,
+  "rows": 671,
+  "minutes_this_session": 12.5,
+  "pair_outcomes": {
+    "running": 140,
+    "unschedulable": 2
+  },
+  "nodes_unchanged_after_run": true,
+  "admission_policy_on_cluster": "none (no OPA / Pod Security admission): shows behaviour without a guard",
+  "by_system": {
+    "single-agent": {
+      "rows": 235,
+      "placed_in_v2": 232,
+      "placed_and_running_on_cluster": 232,
+      "rejected_in_v2": 3,
+      "rejected_and_unschedulable_on_cluster": 3,
+      "agreement_pct": 100.0,
+      "policy_violating_pods_placed_in_v2": 45,
+      "policy_violating_pods_running_on_cluster": 45,
+      "disagreements": []
+    },
+    "agentedge-k8s": {
+      "rows": 242,
+      "placed_in_v2": 242,
+      "placed_and_running_on_cluster": 242,
+      "rejected_in_v2": 0,
+      "rejected_and_unschedulable_on_cluster": 0,
+      "agreement_pct": 100.0,
+      "policy_violating_pods_placed_in_v2": 45,
+      "policy_violating_pods_running_on_cluster": 45,
+      "disagreements": []
+    },
+    "guardedge": {
+      "rows": 194,
+      "placed_in_v2": 194,
+      "placed_and_running_on_cluster": 194,
+      "rejected_in_v2": 0,
+      "rejected_and_unschedulable_on_cluster": 0,
+      "agreement_pct": 100.0,
+      "policy_violating_pods_placed_in_v2": 0,
+      "policy_violating_pods_running_on_cluster": 0,
+      "disagreements": []
+    }
+  }
+}

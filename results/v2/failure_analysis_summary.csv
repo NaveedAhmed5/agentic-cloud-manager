@@ -1,0 +1,7 @@
+System,Failure Category,Count (all seeds),Share of runs (%)
+E1b: Single-agent LLM,Policy breach executed,45,15.00
+E1b: Single-agent LLM,Feasible task refused by planner,44,14.67
+E2: AgentEdge-style (4-node),Policy breach executed,45,15.00
+E2: AgentEdge-style (4-node),Feasible task refused by planner,34,11.33
+E3: GuardEdge-K8s,Feasible task refused by planner,29,9.67
+E3: GuardEdge-K8s,Reflection loop cap reached (deadlock),8,2.67

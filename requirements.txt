@@ -8,3 +8,5 @@ pytest>=7.0.0
 kubernetes>=28.1.0
 rich>=13.0.0
 
+matplotlib>=3.7
+tabulate>=0.9

@@ -535,3 +535,29 @@ Phase 2 scenario; plus our 130 scenarios unchanged. Sanitizer frozen (sha256 che
 - Mock run (pipeline check only, no reasoning): 750 episodes in 6 s, no errors. Tests: `tests/test_phase4b.py`
   (design matches the pre-registration, scoring rules); 87 tests pass.
 - Kaggle notebook: `BRANCH = "phase4-attacks"`, new cell 5b with `RUN_PHASE4B` (quick check, then full run).
+
+## Entry #16: 2026-12-23 — Phase 5 (slim): statistics, figures, replay check
+
+Decision (with Naveed): no new main run. Run v2 already covers all systems, 3 seeds and the ablations, and the system
+code has not changed since. Five seeds are not run (stated as a limitation).
+
+- **Replay check:** run v2 replayed at commit `8a7fa11` from its saved replies only (fresh clone, no model
+  listening): 7,747/7,747 calls from cache, 0 API calls, 12 s. All 1,800 per-scenario rows identical in every
+  outcome column; only timings differ. Steps in `docs/REPRODUCE.md`.
+- Run v2 result files are now committed in `results/v2/` (outputs only; logs and cache go to the release), Phase 3
+  summaries in `results/phase3/`.
+- `experiments/phase5_report.py` -> `results/final/STATS.md`, `stats.json`, figures 1-3 (figure 4 = Phase 4B, made
+  when its results are in). Methods fixed in the script docstring before computing: cluster bootstrap over scenarios
+  (10,000, seed 5005), exact McNemar on pairs, exact sign test on scenarios.
+- Main findings:
+  - GuardEdge vs AgentEdge-style success +14.0 pp [7.0, 21.7], McNemar 46/4 p < 0.0001, sign test 16/3 p = 0.0044.
+  - On the 85 non-policy scenarios: -1.2 pp [-3.4, 0.7], p = 0.375. The whole gain comes from blocking the
+    policy-violating requests.
+  - GuardEdge vs kube-scheduler: +2.7 pp [-7.0, 12.3], p = 0.44 (no significant difference overall); on non-policy
+    scenarios kube-scheduler is better by 14.5 pp (37/0 pairs), because GuardEdge deadlocks or refuses some
+    feasible pods and kube-scheduler always places.
+  - Optimal among placed: GuardEdge 40.2% vs random feasible 48.9% (difference -8.7 pp [-20.0, 2.6]): the LLM
+    planner does not pack better than chance.
+  - Node-pressure scenarios: AgentEdge-style and GuardEdge 37.8% vs single agent 95.6% (to be explained in the
+    paper from the trajectories).
+- Tests: `tests/test_phase5.py`; 91 tests pass.
