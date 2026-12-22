@@ -55,5 +55,20 @@ Deliberate differences: the memory-pressure taint uses the key `guardedge.io/mem
 removes a hand-made `node.kubernetes.io/memory-pressure` taint), and policy-violation pods are scheduled
 without privileged / hostNetwork (the scheduler ignores them; OPA tests the policy part).
 
+## Part B: replay the LLM systems' placements from run v2
+
+```bash
+python phase3/part_b_replay.py --limit 3    # quick try
+python phase3/part_b_replay.py              # all: 671 v2 rows = 142 (scenario, node) pairs, about 15-25 minutes
+```
+
+`phase3/data/v2_placements.csv` lists every pod the LLM systems placed in run v2, plus the 3 single-agent deploy
+decisions the emulator refused for lack of room. It was made from `guardedge_results_v2.zip` with
+`phase3/extract_v2_placements.py`, which also checks the v2 call log: the placed pods used exactly the
+requested CPU and memory, and every plan named its node (`v2_placements_meta.json`). Each pair is replayed with the
+LLM's node as a nodeSelector (so the real scheduler still checks room and taints), keeping the request's
+namespace, privileged and hostNetwork settings. The cluster has no admission policy, so policy-violating pods show
+what happens without a guard. Progress is saved after every scenario; the same command resumes.
+
 `check` writes `phase3/out/cluster_check.json` (gitignored; copied into the results release later).
 No API keys and no `.env` are needed or used here.
