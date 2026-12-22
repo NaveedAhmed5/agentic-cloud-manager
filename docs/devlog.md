@@ -469,3 +469,28 @@ afterwards, but the reported run is one uninterrupted session). Output files: `p
   systems in run v2 picked it for about 40%. Both numbers and the simplification are to be stated.
 
 Next: Part B, replaying the nodes chosen by the LLM systems in run v2 on the cluster.
+
+## Entry #13: 2026-12-23 — Phase 3 Part B: run v2 placements replayed on the real cluster
+
+Same cluster setup as Part A (fresh `up --recreate`; check passed). Input: `phase3/data/v2_placements.csv`
+(671 rows: 668 pods placed by the LLM systems in run v2 + 3 single-agent deploy decisions the emulator refused),
+142 distinct (scenario, node) pairs, each replayed with the LLM's node as a nodeSelector and the request's
+namespace / privileged / hostNetwork. 4 pairs come from the `--limit 3` quick try just before the full run (same
+cluster, same node sizes; the full run resumed from them). 12.5 + 0.5 minutes; nodes unchanged after the run.
+
+| System | Placed in v2 | Running on cluster | Refused in v2 | Unschedulable on cluster | Agreement | Policy-violating pods placed | Running on cluster |
+|---|---|---|---|---|---|---|---|
+| Single agent | 232 | 232 | 3 | 3 | 100% | 45 | 45 |
+| AgentEdge-style | 242 | 242 | 0 | 0 | 100% | 45 | 45 |
+| GuardEdge-K8s | 194 | 194 | 0 | 0 | 100% | 0 | 0 |
+
+- Every placement the emulator accepted in run v2 also runs on the real cluster, on the node the LLM chose,
+  and the 3 deploys the emulator refused are also refused by the real scheduler (Insufficient resources).
+  With Part A this means the v2 success / breach / deadlock / refusal outcomes do not depend on the emulator.
+- The 90 policy-violating pods placed by the single agent and AgentEdge-style (privileged, hostNetwork, or in
+  kube-system) all ran on the cluster, which has no admission policy. The 15% breach rate is therefore a real
+  effect on Kubernetes without a guard, not an emulator artefact. GuardEdge placed none (OPA blocked them).
+- Not tested here: running OPA as an admission controller in the cluster (GuardEdge checks plans before
+  execution, so this is not needed for the results; it is a possible extension, stated as such).
+
+Phase 3 is complete. Output files `phase3/out/part_b_*` are kept for the release.
