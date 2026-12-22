@@ -433,3 +433,39 @@ the pod with both profiles, compared with the emulator on the original sizes (Ph
 emulator on the scaled sizes, and a diagnostic model of the default scoring. Expected before running:
 scaling alone changes 2 (LeastAllocated) and 5 (MostAllocated) of the 100 emulator decisions (near ties);
 fits-or-not never changes (infeasible scenarios miss by at least 0.33 cores).
+
+## Entry #12: 2026-12-22 — Phase 3 Part A: emulator vs real kube-scheduler
+
+Cluster: kind, Kubernetes v1.37 (server and kubectl), Codespaces 4 CPUs / 16 GB, workers = emulator / 3
+(free 2667m / 5460.6 MiB and 1333m / 2730.6 MiB; node sizes unchanged after the run). Two real scheduler
+profiles: the default one, and `guardedge-mostallocated` (NodeResourcesFit MostAllocated, other plugins
+default). All 100 test scenarios, no setup errors, 13 minutes. The first attempt was cut off by the
+codespace idle stop at scenario 19; the full run was repeated from the start (resume support was added
+afterwards, but the reported run is one uninterrupted session). Output files: `phase3/out/part_a_test_*`
+(kept for the release).
+
+| | Default profile | MostAllocated profile |
+|---|---|---|
+| Fits or not: real = emulator | 100% | 100% |
+| Same node as emulator, original sizes | 87% | 86% |
+| Same node as emulator, scaled sizes | 89% | 91% |
+| Real node among the diagnostic model's top | 98% | 91% |
+| Real scheduler picks our "optimal" node (of 92 placed) | 10.9% | 84.8% |
+
+- Feasibility (fits or not, taints, the 8 infeasible scenarios) agrees in every scenario, for both
+  profiles. The Phase 2 success / breach / deadlock / refusal scoring depends only on this.
+- Node choice differs in 13 (default) and 14 (MostAllocated) scenarios. Scaling alone explains 2 and 5 of
+  them; these are the same ones predicted before the run (devlog #11). The rest come from scoring the
+  emulator leaves out: the real scheduler also uses NodeResourcesBalancedAllocation (prefers nodes whose
+  CPU and memory use are balanced) and counts Kubernetes' own pods (with the 100m / 200 MB default for
+  containers without requests). With the default profile the real scheduler chose the large worker-1 in
+  12 of the 13 differences.
+- The diagnostic model reproduces the real choice in 98% / 91% of scenarios. Every miss is a near tie:
+  the real node scored within 1-3 points (on a scale of about 100-150) of the model's top node. It is only
+  used to explain differences, not as a result.
+- Consequence for the paper: the emulator's "kube-scheduler" baselines (E1a, E1c) are simplified versions
+  of the real scoring, and "optimal node" means the choice of the pure MostAllocated rule. A real
+  bin-packing scheduler picks that node for 84.8% of placed pods (81.8% on feasible scenarios only); the LLM
+  systems in run v2 picked it for about 40%. Both numbers and the simplification are to be stated.
+
+Next: Part B, replaying the nodes chosen by the LLM systems in run v2 on the cluster.
