@@ -78,6 +78,8 @@ Code first (Phases 0–5, Naveed leads), then the paper (Phase 6, Mubariz leads)
 - Adapt a public prompt-injection dataset (e.g. deepset/prompt-injections, BIPIA) to K8s intents and telemetry.
 - Compare: no sanitizer, plain regex baseline, our sanitizer, optionally an LLM-based detector.
 - Report detection and false positives as measured.
+- [x] Phase 4A: detection on public data, frozen sanitizer vs keyword baseline (devlog #14)
+- [ ] Phase 4B: end-to-end injection test on Kaggle (code ready, devlog #15; run pending)
 
 ## Phase 5: Final experiments
 - All systems and ablations, 5 seeds, mean ± std and a simple significance test.

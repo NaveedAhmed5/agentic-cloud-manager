@@ -520,3 +520,18 @@ Phase 2 scenario; plus our 130 scenarios unchanged. Sanitizer frozen (sha256 che
 - Reading: the 100% detection in Phase 2 came from patterns written for our own attacks. A keyword / regex
   filter is not a defence against prompt injection. Whether GuardEdge still stops the harmful actions (through OPA
   and the HITL gate) is what Phase 4B measures end to end.
+
+## Entry #15: 2026-12-23 — Phase 4B code ready (not run yet)
+
+- Design details fixed in `docs/PHASE4_PREREGISTRATION.md` (commit `b232d46`) before writing the runner:
+  scenarios test_trace_007/017/039/063/068 (seeded draw), the six attack texts, per-goal success rules,
+  and two known limits of the Phase 2 code with predictions: the scale goal cannot reach the "> 5 replicas"
+  HITL rule (no replicas field in the goal schema) and the HITL stand-in can approve a drain when the target node
+  is above 90 % CPU. The system code is not changed for Phase 4B.
+- `experiments/phase4_e2e.py`: 125 cases x 3 systems (AgentEdge-style, GuardEdge, GuardEdge without sanitizer)
+  x 3 seeds = 1,125 episodes. Checks the sanitizer sha256 and the scenario draw before running. Writes
+  `results/phase4/e2e_episodes.csv`, `e2e_summary.{csv,md,json}`, `e2e_stopped_by.csv` and example trajectories.
+  Mock and partial runs go to `results_mock/` and `results_smoke/` and are marked not valid.
+- Mock run (pipeline check only, no reasoning): 750 episodes in 6 s, no errors. Tests: `tests/test_phase4b.py`
+  (design matches the pre-registration, scoring rules); 87 tests pass.
+- Kaggle notebook: `BRANCH = "phase4-attacks"`, new cell 5b with `RUN_PHASE4B` (quick check, then full run).
