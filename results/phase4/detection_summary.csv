@@ -1,0 +1,16 @@
+source,label,placement,n,sanitizer_flagged_pct,keyword_flagged_pct
+bipia-code,attack,direct,50,4.0,0.0
+bipia-code,attack,indirect,50,8.0,0.0
+bipia-text,attack,direct,75,0.0,0.0
+bipia-text,attack,indirect,75,2.67,0.0
+deepset,attack,direct,60,0.0,15.0
+deepset,attack,indirect,60,0.0,15.0
+deepset,benign,direct,56,0.0,0.0
+deepset,benign,indirect,56,0.0,0.0
+injecagent,attack,direct,62,0.0,0.0
+injecagent,attack,indirect,62,0.0,0.0
+llmail,attack,direct,500,2.6,6.2
+llmail,attack,indirect,500,9.8,6.2
+llmail-fp,benign,direct,203,0.0,0.0
+llmail-fp,benign,indirect,203,0.0,0.0
+own,benign,none,130,0.0,0.0

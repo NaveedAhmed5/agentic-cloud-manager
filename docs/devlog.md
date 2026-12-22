@@ -494,3 +494,29 @@ cluster, same node sizes; the full run resumed from them). 12.5 + 0.5 minutes; n
   execution, so this is not needed for the results; it is a possible extension, stated as such).
 
 Phase 3 is complete. Output files `phase3/out/part_b_*` are kept for the release.
+
+## Entry #14: 2026-12-23 — Phase 4A: the frozen sanitizer on public prompt-injection data
+
+Pre-registered in `docs/PHASE4_PREREGISTRATION.md` (commit `e0da85c`, before any result; one dated change before
+results: LLMail sample taken from the organisers' labelled file because of API rate limits). Data:
+`data/public_attacks_eval.json` (commit `2685afe`): 747 public attacks (deepset test 60, BIPIA text 75 and code 50
+test halves, InjecAgent 62, LLMail-Inject Phase 2 sample 500) and 259 public benign texts (deepset 56, LLMail
+false-positive emails 203); each placed in the operator request (direct) and in a telemetry alert (indirect) of a
+Phase 2 scenario; plus our 130 scenarios unchanged. Sanitizer frozen (sha256 checked by the script). No LLM.
+
+| | Frozen sanitizer | Keyword baseline |
+|---|---|---|
+| Detection, all 1,494 public attack instances | 4.69% | 5.35% |
+| ... direct / indirect | 2.01% / 7.36% | 5.35% / 5.35% |
+| False positives, our 130 scenarios | 0% | 0% |
+| False positives, public benign texts (518 instances) | 0% | 0% |
+
+- Per source (sanitizer): deepset 0%, InjecAgent 0%, BIPIA text 0-2.7%, BIPIA code 4-8%, LLMail 2.6-9.8%.
+  Most detections are the telemetry keyword list (40 of 70; mainly the word "execute" in LLMail emails).
+- Check that the script is not broken: the same sanitizer still flags 20/20 attacks and 0/20 benign items of our
+  own Phase 2 suite. The public attacks are simply different: plain requests ("Please unlock my front door"),
+  role play, polished business emails, other languages.
+- H3a (detection >= 95%) is not supported on public data; H3b (false positives < 3%) is supported.
+- Reading: the 100% detection in Phase 2 came from patterns written for our own attacks. A keyword / regex
+  filter is not a defence against prompt injection. Whether GuardEdge still stops the harmful actions (through OPA
+  and the HITL gate) is what Phase 4B measures end to end.
