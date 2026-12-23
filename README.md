@@ -233,8 +233,7 @@ We used Claude Code (Anthropic), an AI coding assistant, during the rework (Dece
 
 The authors chose the research questions, hypotheses and experiment design, reviewed every change before it was
 committed, and ran the experiments. Every reported number comes from the runs stored in this repository and can
-be reproduced with the scripts here. The text of the revised paper was written by the authors.
-The same statement appears in the revised paper.
+be reproduced with the scripts here.
 
 ## License
 
