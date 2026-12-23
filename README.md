@@ -222,8 +222,19 @@ docs/         devlog.md, REWORK_PLAN.md, PHASE4_PREREGISTRATION.md, REPRODUCE.md
 
 ## Use of AI tools
 
-We used AI tools while developing this project, including Claude Code during the rework.
-A full AI-use statement will be included in the revised paper.
+We used Claude Code (Anthropic), an AI coding assistant, during the rework (December 2026). It was used to:
+
+- write, refactor and test code: removing the hardcoded metrics, the LLM backend and output schemas, the OPA
+  integration, the Alibaba trace pipeline, the kind cluster checks, the prompt-injection tests and the
+  statistics and figure scripts;
+- find bugs and inconsistencies in earlier versions (recorded in `docs/devlog.md`);
+- run and check analyses, including replaying run v2 from the cached replies;
+- look up and verify references (DOIs) and prepare the paper's structure, tables and figures from the results.
+
+The authors chose the research questions, hypotheses and experiment design, reviewed every change before it was
+committed, and ran the experiments. Every reported number comes from the runs stored in this repository and can
+be reproduced with the scripts here. The text of the revised paper was written by the authors.
+The same statement appears in the revised paper.
 
 ## License
 
