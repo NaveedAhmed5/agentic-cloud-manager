@@ -1,6 +1,6 @@
 # Results status
 
-Valid results (revised version, tag `v1.0-revised`):
+Valid results (revised version, tag `phase2-final`):
 
 - `results/v2/`: main run v2 (run 20261221T214122Z, commit 8a7fa11, qwen2.5:7b-instruct, 3 seeds, 100 test
   scenarios). See `results/v2/RESULTS_STATUS.md`. Replayable from the cached replies (docs/REPRODUCE.md).

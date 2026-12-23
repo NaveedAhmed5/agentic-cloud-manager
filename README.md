@@ -14,7 +14,7 @@ figures by hand-set factors (×1.15 for GuardEdge, ×0.91 for kube-scheduler), p
 "Supported" verdicts, scripted the baseline critic's failures, and ran only with a mock LLM that makes no calls.
 
 The rework followed [`docs/REWORK_PLAN.md`](docs/REWORK_PLAN.md); every step, failure and fix is in
-[`docs/devlog.md`](docs/devlog.md). The revised code is tagged `v1.0-revised`.
+[`docs/devlog.md`](docs/devlog.md). The revised code is tagged `phase2-final`.
 
 - **No hardcoded numbers.** Every table is computed from the runs, with the same success rule for every system.
 - **Live LLM decisions.** The Intent, Planning and Critic agents and the single-agent baseline each return one
