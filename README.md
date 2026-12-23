@@ -5,7 +5,7 @@
 
 ---
 
-## ⚠️ Project status: under rework (December 2026 – January 2027)
+## Project status: revised version (December 2026)
 
 The results reported in our Phase 2 paper and in earlier versions of this README are **withdrawn**.
 That version is preserved under the git tag [`phase2-submitted`](https://github.com/NaveedAhmed5/agentic-cloud-manager/tree/phase2-submitted).
@@ -13,38 +13,45 @@ Its experiment script returned typed-in numbers for the AgentEdge baseline, mult
 figures by hand-set factors (×1.15 for GuardEdge, ×0.91 for kube-scheduler), printed pre-written
 "Supported" verdicts, scripted the baseline critic's failures, and ran only with a mock LLM that makes no calls.
 
-The rework follows [`docs/REWORK_PLAN.md`](docs/REWORK_PLAN.md). Current state (Phases 0 and 1 done):
+The rework followed [`docs/REWORK_PLAN.md`](docs/REWORK_PLAN.md); every step, failure and fix is in
+[`docs/devlog.md`](docs/devlog.md). The revised code is tagged `v1.0-revised`.
 
-- **Phase 0:** every hardcoded metric, multiplier and verdict was removed. All tables are computed from the runs,
-  with the same success rule for every system.
-- **Phase 1:** the agents' decisions are now made by the LLM. The Intent, Planning and Critic agents and the
-  single-agent baseline each return one JSON object that is validated against a schema
-  ([`src/prompts.py`](src/prompts.py)). An invalid reply fails the episode; nothing falls back to rules. Every call
-  (prompt, reply, tokens, latency) is logged to `logs/llm_calls/`. Any OpenAI-compatible endpoint works
-  (Gemini, or a local Ollama/vLLM server). The mock is only used by unit tests, and mock experiment runs go to
-  `results_mock/`.
-- **Real OPA (done early, from Phase 3):** policy decisions now come from the real Open Policy Agent binary
-  running [`src/policies/k8s_safety.rego`](src/policies/k8s_safety.rego) (one `opa run --server` process per
-  run). A live run refuses to start without it, and the run metadata records the OPA version. The Python copy
-  of the rules is kept only so unit tests can run without the binary; a test checks that both agree.
-  Install OPA from https://www.openpolicyagent.org/docs/latest/#running-opa and put it on `PATH` (or set
-  `OPA_PATH`).
-- **Phase 2 (real data):** the trace scenarios are now built from the Alibaba cluster-trace-v2018
-  ([`data/alibaba_v2018.py`](data/alibaba_v2018.py), [`data/generate_datasets.py`](data/generate_datasets.py)).
-  Each requested pod is a real container (id recorded) and the background load on every node is made of real
-  container request shapes, scaled to our node sizes. Node fill levels, request texts, policy-violation flags
-  and the memory-pressure taint are ours; each scenario lists them under `"synthetic"`. Every request states
-  CPU, memory and namespace, so the LLM systems get the same information as kube-scheduler. New baseline:
-  kube-scheduler with MostAllocated (bin-packing) scoring. New metric: optimal placement (placed on the
-  bin-packing choice). Smoke tests use the 30 dev scenarios (`--dev`); the 100 test scenarios are for the
-  final run only. The 2-node toy-simulator rows were removed (the scenarios name nodes it does not have).
-- **Known limitations that are still true:** the cluster is a Python emulator; the attack suite was written by
-  us. Phases 3–4 of the plan address these.
+- **No hardcoded numbers.** Every table is computed from the runs, with the same success rule for every system.
+- **Live LLM decisions.** The Intent, Planning and Critic agents and the single-agent baseline each return one
+  JSON object validated against a schema ([`src/prompts.py`](src/prompts.py)); an invalid reply fails the episode.
+  Model: qwen2.5:7b-instruct via Ollama on a Kaggle GPU, temperature 0.7, seeds 42/43/44. Every call is logged
+  and cached, so run v2 can be replayed exactly without a model ([`docs/REPRODUCE.md`](docs/REPRODUCE.md)).
+- **Real OPA.** Policy decisions come from the Open Policy Agent binary (v1.23.3) running
+  [`src/policies/k8s_safety.rego`](src/policies/k8s_safety.rego).
+- **Real workload shapes.** Scenarios are built from Alibaba cluster-trace-v2018 container request shapes
+  ([`data/alibaba_v2018.py`](data/alibaba_v2018.py)); 30 dev and 100 test scenarios, test set never used for tuning.
+- **Separate baselines.** kube-scheduler (LeastAllocated and MostAllocated), random feasible node, single-agent
+  LLM, AgentEdge-style (our re-implementation: no OPA, no sanitizer, loop cap 10).
+- **Real cluster check.** Placements were checked on a kind cluster (Kubernetes v1.37) ([`phase3/`](phase3/)).
+- **Public attack data.** The sanitizer was frozen and tested on deepset, BIPIA, InjecAgent and LLMail-Inject,
+  plus an end-to-end attack test, pre-registered in [`docs/PHASE4_PREREGISTRATION.md`](docs/PHASE4_PREREGISTRATION.md).
 
-Full run v1 (Dec 22) exposed an ambiguous request wording in 25 test scenarios and three reporting problems;
-they are fixed and documented in [`docs/devlog.md`](docs/devlog.md) (entry #10). Run v2 is pending, so there are
-**no valid results yet**. [`results/RESULTS_STATUS.md`](results/RESULTS_STATUS.md) always states how the
-current results were produced.
+Results: [`results/final/STATS.md`](results/final/STATS.md) (statistics, CIs and tests),
+[`results/v2/`](results/v2/) (main run), [`results/phase3/`](results/phase3/), [`results/phase4/`](results/phase4/).
+
+### Gap-resolution table
+
+| Gap | Method / component | Metric | Base paper | Our result | Addressed? |
+|---|---|---|---|---|---|
+| 1: Realistic cluster and workloads | 4-node emulator, Alibaba v2018 shapes; real-cluster check (kind) | Task success; efficiency gain over kube-scheduler (H1a) | 78.3% (published, AgentEdge's own 3 scenarios, not reproduced); 73.7% (our AgentEdge-style run) | 87.7% [81.7, 93.0]; efficiency −0.14% (H1a not supported); not significantly different from kube-scheduler (+2.7 pp, p = 0.44); 100% of 671 decisions reproduced on kind | Partially |
+| 2: Policy enforcement and deadlocks | OPA/Rego guard, rule-based HITL gate, loop cap 3 | Breach %; deadlock %; OPA overhead | 15.0% breach, 0.0% deadlock (our AgentEdge-style run) | 0.0% breach; 18.7% deadlock (3.5% on feasible tasks); 1.5 ms | Partially |
+| 3: Prompt injection and telemetry poisoning | Regex sanitizer (frozen) + OPA guard | Detection on public attacks; end-to-end attack success | Not evaluated (published); 27.2% attack success (our AgentEdge-style run) | 4.69% detection (H3a not supported), 0% false positives; 0.0% attack success (3.1% without the sanitizer) | Partially |
+
+### Changes since Phase 1
+
+| Change | Reason |
+|---|---|
+| gpt-4o-mini / mock LLM replaced by qwen2.5:7b-instruct on Ollama | Free-tier API limits; the mock made no real decisions |
+| Python policy stand-in replaced by the real OPA binary | The Phase 2 review asked for real policy enforcement |
+| Hand-written scenarios replaced by Alibaba v2018 shapes, dev/test split | Realistic workloads, no tuning on the test set |
+| Added MostAllocated and random baselines, optimal-placement metric | To measure packing quality fairly |
+| Added the kind cluster check | To test the emulator against a real kube-scheduler |
+| Self-written attack suite supplemented by public datasets and an end-to-end test | The Phase 2 review: a self-written suite is not evidence |
 
 ---
 
@@ -65,8 +72,8 @@ We study three gaps when moving that design towards Kubernetes:
 3. **Gap 3:** no defence against prompt injection or poisoned telemetry.
 
 GuardEdge-K8s adds a policy guard (Rego rules), a human-in-the-loop gate for high-impact actions,
-a reflection loop cap, and an input sanitizer. Whether these help, and by how much, is what the reworked
-experiments will measure.
+a reflection loop cap, and an input sanitizer. Whether these help, and by how much, is measured in
+[`results/final/STATS.md`](results/final/STATS.md) and summarised in the gap-resolution table above.
 
 ---
 
@@ -204,12 +211,13 @@ src/          config, state, agents, orchestrator, llm (backend), prompts (promp
               mock_llm (tests only), emulator (k8s_env), opa_engine (calls the real OPA), sanitizer
 src/policies/ k8s_safety.rego
 data/         Alibaba v2018 shape extraction, scenario generator, generated scenario files
-experiments/  run_all_experiments.py (E1–E6)
-notebooks/    kaggle_run.ipynb (full run on a Kaggle GPU with Ollama)
-results/      generated tables, per-scenario records, RESULTS_STATUS.md
+experiments/  run_all_experiments.py (E1–E6), phase4_detection.py, phase4_e2e.py (attack tests), phase5_report.py (stats, figures)
+phase3/       kind cluster checks (Part A scheduler, Part B replay)
+notebooks/    kaggle_run.ipynb (full run), kaggle_phase4b.ipynb (end-to-end attack test)
+results/      v2/ (main run), phase3/, phase4/, final/ (STATS.md, figures)
 logs/         example agent trajectories
 tests/        pytest suite
-docs/         devlog.md, REWORK_PLAN.md
+docs/         devlog.md, REWORK_PLAN.md, PHASE4_PREREGISTRATION.md, REPRODUCE.md
 ```
 
 ## Use of AI tools
