@@ -87,7 +87,7 @@ Code first (Phases 0–5, Naveed leads), then the paper (Phase 6, Mubariz leads)
 
 ## Phase 6: Paper
 - Rewrite from the new results (fresh text, not edits of the old one); honest Limitations section.
-- AI-use statement in the README.
+- AI-use statements for the code and the paper (separate documents, shown in the demo).
 - Turnitin via the library (first run on the complete draft only; the 3rd run needs instructor approval).
 - Send to the instructor by 15 January 2027.
 
