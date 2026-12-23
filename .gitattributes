@@ -1,0 +1,2 @@
+# The Phase 4 scripts and tests check the sha256 of this file, so keep LF line endings on Windows too.
+src/security_guard.py text eol=lf
