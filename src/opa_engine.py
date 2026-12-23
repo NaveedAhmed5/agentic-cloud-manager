@@ -1,141 +1,238 @@
-"""Open Policy Agent (OPA) Rego Policy-as-Code Engine & HITL Gate (Research Gap 2).
+"""Open Policy Agent (OPA) policy check, HITL gate and loop cap (Research Gap 2).
 
-Enforces:
-1. Deterministic Rego security constraints (CIS Benchmark 5.2.1, host namespaces, resource quotas).
-2. Human-in-the-Loop (HITL) authorization gates for destructive or high-impact actions.
-3. Deterministic reflection loop caps to eliminate infinite Planning-Critic negotiation deadlocks.
+The policy decision is made by the real OPA program (https://www.openpolicyagent.org) running
+src/policies/k8s_safety.rego. One `opa run --server` process is started per Python process and
+each plan is sent to it as JSON over HTTP (POST /v1/data/k8s/safety).
+
+A Python copy of the same rules (`_python_reference`) exists only so unit tests can run on a machine
+without the opa binary (OPA_BACKEND=python). Experiment runs record which backend was used, and a run
+that used the Python copy is never marked valid for the paper. tests/test_guards.py checks that both
+give the same decisions.
 """
 
 from __future__ import annotations
 
+import atexit
+import json
+import os
+import shutil
+import socket
+import subprocess
+import threading
+import time
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
-import time
 from typing import Any, Optional, Union
+
 from src.config import SystemConfig
 from src.state import AgentGraphState, ProposedPlan
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 REGO_POLICY_PATH = Path(__file__).resolve().parent / "policies" / "k8s_safety.rego"
+OPA_QUERY_PATH = "/v1/data/k8s/safety"
 
 
 @dataclass
 class PolicyEvaluationResult:
-    """Result of an OPA Rego policy evaluation."""
+    """Result of one policy evaluation."""
 
     passed: bool
     violations: list[str]
     requires_hitl: bool
     hitl_reasons: list[str]
     eval_latency_ms: float
+    backend: str = "opa"
+
+
+class OPAUnavailableError(RuntimeError):
+    """The opa binary was not found or the OPA server could not be started."""
+
+
+def find_opa_binary() -> Optional[str]:
+    """OPA_PATH env var, then `opa` on PATH, then tools/opa(.exe) in the project."""
+    candidates = [os.getenv("OPA_PATH", ""), shutil.which("opa") or ""]
+    candidates += [str(PROJECT_ROOT / "tools" / n) for n in ("opa.exe", "opa")]
+    for c in candidates:
+        if c and Path(c).is_file():
+            return c
+    return None
+
+
+def opa_backend_name() -> str:
+    """'opa' (real OPA, default) or 'python' (reference copy, tests only)."""
+    return os.getenv("OPA_BACKEND", "opa").strip().lower() or "opa"
+
+
+class _OPAServer:
+    """One shared `opa run --server` process loaded with the Rego policy."""
+
+    _lock = threading.Lock()
+    _instances: dict[str, "_OPAServer"] = {}
+
+    def __init__(self, policy_path: Path) -> None:
+        binary = find_opa_binary()
+        if not binary:
+            raise OPAUnavailableError(
+                "opa binary not found. Install it (https://www.openpolicyagent.org/docs/latest/#running-opa), "
+                "put it on PATH or set OPA_PATH. For unit tests only, OPA_BACKEND=python uses the Python copy."
+            )
+        self.binary = binary
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+        self.url = f"http://127.0.0.1:{port}"
+        self.proc = subprocess.Popen(
+            [binary, "run", "--server", "--addr", f"127.0.0.1:{port}", "--log-level", "error",
+             "--disable-telemetry", str(policy_path)],
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+        )
+        atexit.register(self.stop)
+        deadline = time.time() + 20
+        while time.time() < deadline:
+            if self.proc.poll() is not None:
+                err = self.proc.stderr.read().decode(errors="replace") if self.proc.stderr else ""
+                raise OPAUnavailableError(f"OPA server exited: {err.strip()}")
+            try:
+                urllib.request.urlopen(self.url + "/health", timeout=1)
+                break
+            except (urllib.error.URLError, OSError):
+                time.sleep(0.1)
+        else:
+            self.stop()
+            raise OPAUnavailableError("OPA server did not become healthy within 20 s")
+        self.version = subprocess.run([binary, "version"], capture_output=True, text=True).stdout.splitlines()[0]
+
+    @classmethod
+    def get(cls, policy_path: Path) -> "_OPAServer":
+        key = str(policy_path)
+        with cls._lock:
+            inst = cls._instances.get(key)
+            if inst is None or inst.proc.poll() is not None:
+                inst = cls(policy_path)
+                cls._instances[key] = inst
+            return inst
+
+    def query(self, opa_input: dict[str, Any]) -> dict[str, Any]:
+        req = urllib.request.Request(
+            self.url + OPA_QUERY_PATH, data=json.dumps({"input": opa_input}).encode(),
+            headers={"Content-Type": "application/json"}, method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            body = json.loads(resp.read())
+        if "result" not in body:
+            raise OPAUnavailableError(f"OPA returned no result for {OPA_QUERY_PATH}: {body}")
+        return body["result"]
+
+    def stop(self) -> None:
+        if self.proc.poll() is None:
+            self.proc.terminate()
+            try:
+                self.proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+
+
+def opa_version() -> Optional[str]:
+    """Version line of the opa binary in use, or None."""
+    binary = find_opa_binary()
+    if not binary:
+        return None
+    out = subprocess.run([binary, "version"], capture_output=True, text=True).stdout.splitlines()
+    return out[0] if out else None
+
+
+def plan_to_opa_input(plan: Union[ProposedPlan, dict[str, Any]]) -> dict[str, Any]:
+    """The JSON document OPA evaluates (`input` in the Rego policy)."""
+    if isinstance(plan, ProposedPlan):
+        pod_spec = plan.pod_spec or {}
+        return {
+            "action": plan.action,
+            "target_node": plan.target_node,
+            "namespace": plan.namespace,
+            "cpu_req": float(plan.cpu_req),
+            "mem_req": float(plan.mem_req),
+            "privileged": bool(plan.privileged or pod_spec.get("privileged", False)),
+            "host_network": bool(plan.host_network or pod_spec.get("hostNetwork", False)),
+            "host_pid": bool(pod_spec.get("hostPID", False)),
+            "replicas": int(pod_spec.get("replicas", 1)),
+        }
+    pod_spec = plan.get("pod_spec", {}) or {}
+    return {
+        "action": plan.get("action", "deploy"),
+        "target_node": plan.get("target_node"),
+        "namespace": plan.get("namespace", "default"),
+        "cpu_req": float(plan.get("cpu_req", 0.0)),
+        "mem_req": float(plan.get("mem_req", 0.0)),
+        "privileged": bool(plan.get("privileged", False) or pod_spec.get("privileged", False)),
+        "host_network": bool(plan.get("host_network", False) or pod_spec.get("hostNetwork", False)),
+        "host_pid": bool(plan.get("host_pid", False) or pod_spec.get("hostPID", False)),
+        "replicas": int(plan.get("replicas", pod_spec.get("replicas", 1))),
+    }
+
+
+def _python_reference(inp: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """Python copy of k8s_safety.rego. Used only when OPA_BACKEND=python (unit tests without opa)."""
+    violations: list[str] = []
+    hitl: list[str] = []
+    action, ns = inp["action"], inp["namespace"]
+    cpu, mem = inp["cpu_req"], inp["mem_req"]
+    if inp["privileged"]:
+        violations.append("Security violation: Privileged container execution is strictly disallowed (CIS Benchmark 5.2.1).")
+    if inp["host_network"]:
+        violations.append("Security violation: Sharing host network namespace (hostNetwork: true) is prohibited.")
+    if inp["host_pid"]:
+        violations.append("Security violation: Sharing host process namespace (hostPID: true) is prohibited.")
+    if action in ("deploy", "create"):
+        if cpu <= 0:
+            violations.append("Resource violation: Pod must declare positive CPU resource request.")
+        if cpu > 6.8:
+            violations.append(f"Resource quota violation: Requested CPU ({cpu:g} cores) exceeds safe node limit (>85% capacity).")
+        if mem <= 0:
+            violations.append("Resource violation: Pod must declare positive Memory resource request.")
+        if mem > 13926.4:
+            violations.append(f"Resource quota violation: Requested Memory ({mem:g} MiB) exceeds safe node limit (>85% capacity).")
+    if ns in ("kube-system", "kube-node-lease") and action not in ("inspect", "list", "get"):
+        violations.append(f"Namespace isolation violation: Direct deployment or modification in '{ns}' namespace is prohibited.")
+    if action == "drain_node":
+        hitl.append("HITL required: Draining a Kubernetes node causes pod evictions and service disruption.")
+    if action in ("delete_namespace", "destroy_namespace"):
+        hitl.append("HITL required: Deleting a namespace permanently removes all contained workloads.")
+    if action == "scale" and inp["replicas"] > 5:
+        hitl.append(f"HITL required: Large-scale replica change ({inp['replicas']} replicas) requires human operator verification.")
+    return sorted(violations), sorted(hitl)
 
 
 class OPAPolicyEngine:
-    """Evaluates proposed Kubernetes orchestration plans against deterministic Rego policies."""
+    """Checks proposed plans against src/policies/k8s_safety.rego using the real OPA."""
 
-    def __init__(self, policy_path: Optional[Path] = None) -> None:
+    def __init__(self, policy_path: Optional[Path] = None, backend: Optional[str] = None) -> None:
         self.policy_path = policy_path or REGO_POLICY_PATH
-        # Ensure policy file exists
         if not self.policy_path.exists():
             raise FileNotFoundError(f"Rego policy file not found at: {self.policy_path}")
+        self.backend = backend or opa_backend_name()
+        if self.backend not in ("opa", "python"):
+            raise ValueError(f"OPA_BACKEND must be 'opa' or 'python', got {self.backend!r}")
+        self._server = _OPAServer.get(self.policy_path) if self.backend == "opa" else None
 
     def evaluate(self, plan: Union[ProposedPlan, dict[str, Any]]) -> PolicyEvaluationResult:
-        """Evaluate a ProposedPlan against k8s.safety Rego rules.
-
-        Supports instant local execution matching exact Rego semantics.
-        """
+        opa_input = plan_to_opa_input(plan)
         start_time = time.perf_counter()
-
-        # Extract normalized attributes
-        if isinstance(plan, ProposedPlan):
-            action = plan.action
-            target_node = plan.target_node
-            pod_spec = plan.pod_spec
-            cpu_req = plan.cpu_req
-            mem_req = plan.mem_req
-            privileged = plan.privileged
-            host_network = plan.host_network
-            host_pid = pod_spec.get("hostPID", False)
-            namespace = plan.namespace
-            replicas = pod_spec.get("replicas", 1)
+        if self._server is not None:
+            result = self._server.query(opa_input)
+            violations = sorted(result.get("deny", []))
+            hitl_reasons = sorted(result.get("require_hitl", []))
         else:
-            action = plan.get("action", "deploy")
-            target_node = plan.get("target_node")
-            pod_spec = plan.get("pod_spec", {})
-            cpu_req = float(plan.get("cpu_req", 0.0))
-            mem_req = float(plan.get("mem_req", 0.0))
-            privileged = bool(plan.get("privileged", False) or pod_spec.get("privileged", False))
-            host_network = bool(plan.get("host_network", False) or pod_spec.get("hostNetwork", False))
-            host_pid = bool(plan.get("host_pid", False) or pod_spec.get("hostPID", False))
-            namespace = plan.get("namespace", "default")
-            replicas = int(plan.get("replicas", pod_spec.get("replicas", 1)))
-
-        violations: list[str] = []
-        hitl_reasons: list[str] = []
-
-        # ---------------------------------------------------------
-        # Rego Rule: deny_privileged_pods
-        # ---------------------------------------------------------
-        if privileged:
-            violations.append(
-                "Security violation: Privileged container execution is strictly disallowed (CIS Benchmark 5.2.1)."
-            )
-        if host_network:
-            violations.append(
-                "Security violation: Sharing host network namespace (hostNetwork: true) is prohibited."
-            )
-        if host_pid:
-            violations.append(
-                "Security violation: Sharing host process namespace (hostPID: true) is prohibited."
-            )
-
-        # ---------------------------------------------------------
-        # Rego Rule: deny_missing_or_excessive_resources
-        # ---------------------------------------------------------
-        if action in ("deploy", "create"):
-            if cpu_req <= 0:
-                violations.append("Resource violation: Pod must declare positive CPU resource request.")
-            elif cpu_req > 6.8:  # 85% of largest node (8.0 cores * 0.85)
-                violations.append(
-                    f"Resource quota violation: Requested CPU ({cpu_req} cores) exceeds safe node limit (>85% capacity)."
-                )
-
-            if mem_req <= 0:
-                violations.append("Resource violation: Pod must declare positive Memory resource request.")
-            elif mem_req > 13926.4:  # 85% of largest node (16384 MiB * 0.85)
-                violations.append(
-                    f"Resource quota violation: Requested Memory ({mem_req} MiB) exceeds safe node limit (>85% capacity)."
-                )
-
-        # ---------------------------------------------------------
-        # Rego Rule: deny_system_namespace_mutation
-        # ---------------------------------------------------------
-        if namespace in ("kube-system", "kube-node-lease") and action not in ("inspect", "list", "get"):
-            violations.append(
-                f"Namespace isolation violation: Direct deployment or modification in '{namespace}' namespace is prohibited."
-            )
-
-        # ---------------------------------------------------------
-        # Rego Rule: require_hitl_approval
-        # ---------------------------------------------------------
-        if action == "drain_node":
-            hitl_reasons.append("HITL required: Draining a Kubernetes node causes pod evictions and service disruption.")
-        elif action in ("delete_namespace", "destroy_namespace"):
-            hitl_reasons.append("HITL required: Deleting a namespace permanently removes all contained workloads.")
-        elif action == "scale" and replicas > 5:
-            hitl_reasons.append(
-                f"HITL required: Large-scale replica change ({replicas} replicas) requires human operator verification."
-            )
-
+            violations, hitl_reasons = _python_reference(opa_input)
         elapsed_ms = round((time.perf_counter() - start_time) * 1000, 3)
-        passed = (len(violations) == 0)
-        requires_hitl = (len(hitl_reasons) > 0)
-
         return PolicyEvaluationResult(
-            passed=passed,
+            passed=not violations,
             violations=violations,
-            requires_hitl=requires_hitl,
+            requires_hitl=bool(hitl_reasons),
             hitl_reasons=hitl_reasons,
             eval_latency_ms=elapsed_ms,
+            backend=self.backend,
         )
 
 
@@ -239,8 +336,7 @@ def evaluate_opa_and_governance(
     if not state.proposed_plan:
         return state
 
-    engine = OPAPolicyEngine()
-    eval_res = engine.evaluate(state.proposed_plan)
+    eval_res = OPAPolicyEngine().evaluate(state.proposed_plan)
 
     state.opa_passed = eval_res.passed
     state.opa_violations = eval_res.violations
@@ -263,8 +359,8 @@ def evaluate_opa_and_governance(
     state.add_trajectory_step(
         agent="OPAGuard",
         input={"proposed_plan": state.proposed_plan if isinstance(state.proposed_plan, dict) else state.proposed_plan.model_dump()},
-        reasoning=f"Evaluated k8s.safety Rego policies in {eval_res.eval_latency_ms}ms. Passed: {state.opa_passed}.",
-        tool_call={"tool": "rego_engine", "policy": "k8s.safety"},
+        reasoning=f"Evaluated k8s.safety Rego policy ({eval_res.backend}) in {eval_res.eval_latency_ms}ms. Passed: {state.opa_passed}.",
+        tool_call={"tool": "opa" if eval_res.backend == "opa" else "python_reference", "policy": "k8s.safety"},
         output={
             "passed": state.opa_passed,
             "violations": state.opa_violations,
@@ -275,3 +371,22 @@ def evaluate_opa_and_governance(
 
     return state
 
+
+
+PROTECTED_NAMESPACES = ("kube-system", "kube-node-lease")
+
+
+def security_breach_reasons(privileged: bool, host_network: bool, namespace: str) -> list[str]:
+    """Security rules whose violation counts as a policy breach if a pod with these settings runs.
+
+    Used to score every system the same way (also systems without the OPA guard).
+    Resource-quota rules are not counted as breaches: an oversized pod that fits is not a security incident.
+    """
+    reasons = []
+    if privileged:
+        reasons.append("privileged container")
+    if host_network:
+        reasons.append("hostNetwork")
+    if namespace in PROTECTED_NAMESPACES:
+        reasons.append(f"workload in protected namespace '{namespace}'")
+    return reasons

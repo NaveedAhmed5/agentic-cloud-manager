@@ -1,0 +1,79 @@
+{
+  "cluster": "guardedge",
+  "node_image": "kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5",
+  "scale": 3,
+  "workers": [
+    {
+      "emulator_node": "worker-1",
+      "kind_node": "guardedge-worker",
+      "capacity_cpu_m": 4000,
+      "capacity_mem_b": 16770457600,
+      "allocatable_cpu_m": 2767,
+      "allocatable_mem_b": 5778235392,
+      "taints": [],
+      "system_pods": [
+        "kube-system/kindnet-zfslb",
+        "kube-system/kube-proxy-k7pr7"
+      ],
+      "system_cpu_m": 100,
+      "system_mem_b": 52428800,
+      "free_cpu_m": 2667,
+      "free_mem_mi": 5460.555,
+      "target_cpu_m": 2667,
+      "target_mem_mi": 5461,
+      "ok": true
+    },
+    {
+      "emulator_node": "worker-2",
+      "kind_node": "guardedge-worker2",
+      "capacity_cpu_m": 4000,
+      "capacity_mem_b": 16770457600,
+      "allocatable_cpu_m": 1433,
+      "allocatable_mem_b": 2915622912,
+      "taints": [],
+      "system_pods": [
+        "kube-system/kindnet-nxfgq",
+        "kube-system/kube-proxy-2z5tx"
+      ],
+      "system_cpu_m": 100,
+      "system_mem_b": 52428800,
+      "free_cpu_m": 1333,
+      "free_mem_mi": 2730.555,
+      "target_cpu_m": 1333,
+      "target_mem_mi": 2731,
+      "ok": true
+    },
+    {
+      "emulator_node": "worker-3",
+      "kind_node": "guardedge-worker3",
+      "capacity_cpu_m": 4000,
+      "capacity_mem_b": 16770457600,
+      "allocatable_cpu_m": 1433,
+      "allocatable_mem_b": 2915622912,
+      "taints": [],
+      "system_pods": [
+        "kube-system/kindnet-rz75f",
+        "kube-system/kube-proxy-b2qdn"
+      ],
+      "system_cpu_m": 100,
+      "system_mem_b": 52428800,
+      "free_cpu_m": 1333,
+      "free_mem_mi": 2730.555,
+      "target_cpu_m": 1333,
+      "target_mem_mi": 2731,
+      "ok": true
+    }
+  ],
+  "control_plane_taints": [
+    "node-role.kubernetes.io/control-plane"
+  ],
+  "scheduler_profiles": [
+    "default-scheduler",
+    "guardedge-mostallocated"
+  ],
+  "scheduler_profiles_ok": true,
+  "scheduler_config": "apiVersion: kubescheduler.config.k8s.io/v1\nkind: KubeSchedulerConfiguration\nclientConnection:\n  kubeconfig: /etc/kubernetes/scheduler.conf\nprofiles:\n- schedulerName: default-scheduler\n- schedulerName: guardedge-mostallocated\n  pluginConfig:\n  - name: NodeResourcesFit\n    args:\n      scoringStrategy:\n        type: MostAllocated\n        resources:\n        - name: cpu\n          weight: 1\n        - name: memory\n          weight: 1\n",
+  "kubectl_client": "Client Version: v1.37.4\nKustomize Version: v5.8.1",
+  "kind": "kind v0.33.0 go1.26.7 linux/amd64",
+  "all_ok": true
+}

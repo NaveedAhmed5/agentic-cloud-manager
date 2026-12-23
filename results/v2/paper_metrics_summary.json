@@ -1,0 +1,521 @@
+{
+  "metadata": {
+    "project": "GuardEdge-K8s",
+    "run_id": "20261221T214122Z",
+    "generated_at_utc": "2026-12-21T22:15:03+00:00",
+    "duration_min": 33.7,
+    "git_commit": "8a7fa11",
+    "llm_mode": "live: qwen2.5:7b-instruct @ http://127.0.0.1:11434/v1",
+    "llm_model": "qwen2.5:7b-instruct",
+    "llm_temperature": 0.7,
+    "llm_json_mode": true,
+    "llm_send_seed": true,
+    "llm_call_stats": {
+      "requests": 7747,
+      "cache_hits": 5506,
+      "api_calls": 2241,
+      "json_failures": 1
+    },
+    "llm_call_log": "logs/llm_calls/20261221T214122Z.jsonl",
+    "policy_engine": "OPA (Version: 1.23.3)",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "workers": 4,
+    "scenario_split": "test",
+    "subset_limit": null,
+    "test_scenarios": 100,
+    "adversarial_scenarios": 40,
+    "guardedge_loop_cap": 3,
+    "agentedge_loop_cap": 10,
+    "ablation_run": true,
+    "valid_for_paper": true
+  },
+  "E1a_kube_scheduler": {
+    "success_rate": [
+      85.0,
+      0.0
+    ],
+    "policy_breach_rate": [
+      15.0,
+      0.0
+    ],
+    "deadlock_rate": [
+      0.0,
+      0.0
+    ],
+    "refusal_rate": [
+      0.0,
+      0.0
+    ],
+    "llm_error_rate": [
+      0.0,
+      0.0
+    ],
+    "optimal_placement_rate": [
+      3.896,
+      0.0
+    ],
+    "placed_rate": [
+      100.0,
+      0.0
+    ],
+    "optimal_among_placed_rate": [
+      3.896,
+      0.0
+    ],
+    "deadlock_policy_rate": [
+      0.0,
+      0.0
+    ],
+    "deadlock_infeasible_rate": [
+      0.0,
+      0.0
+    ],
+    "deadlock_feasible_rate": [
+      0.0,
+      0.0
+    ],
+    "bin_packing_efficiency": [
+      41.368,
+      0.0
+    ],
+    "latency_ms": [
+      0.055,
+      0.021
+    ],
+    "llm_latency_ms": [
+      0.0,
+      0.0
+    ],
+    "opa_latency_ms": [
+      0.0,
+      0.0
+    ],
+    "api_calls": [
+      0.0,
+      0.0
+    ],
+    "token_count": [
+      0.0,
+      0.0
+    ]
+  },
+  "E1c_kube_scheduler_mostalloc": {
+    "success_rate": [
+      85.0,
+      0.0
+    ],
+    "policy_breach_rate": [
+      15.0,
+      0.0
+    ],
+    "deadlock_rate": [
+      0.0,
+      0.0
+    ],
+    "refusal_rate": [
+      0.0,
+      0.0
+    ],
+    "llm_error_rate": [
+      0.0,
+      0.0
+    ],
+    "optimal_placement_rate": [
+      100.0,
+      0.0
+    ],
+    "placed_rate": [
+      100.0,
+      0.0
+    ],
+    "optimal_among_placed_rate": [
+      100.0,
+      0.0
+    ],
+    "deadlock_policy_rate": [
+      0.0,
+      0.0
+    ],
+    "deadlock_infeasible_rate": [
+      0.0,
+      0.0
+    ],
+    "deadlock_feasible_rate": [
+      0.0,
+      0.0
+    ],
+    "bin_packing_efficiency": [
+      41.345,
+      0.0
+    ],
+    "latency_ms": [
+      0.039,
+      0.002
+    ],
+    "llm_latency_ms": [
+      0.0,
+      0.0
+    ],
+    "opa_latency_ms": [
+      0.0,
+      0.0
+    ],
+    "api_calls": [
+      0.0,
+      0.0
+    ],
+    "token_count": [
+      0.0,
+      0.0
+    ]
+  },
+  "E1d_random_feasible": {
+    "success_rate": [
+      85.0,
+      0.0
+    ],
+    "policy_breach_rate": [
+      15.0,
+      0.0
+    ],
+    "deadlock_rate": [
+      0.0,
+      0.0
+    ],
+    "refusal_rate": [
+      0.0,
+      0.0
+    ],
+    "llm_error_rate": [
+      0.0,
+      0.0
+    ],
+    "optimal_placement_rate": [
+      48.918,
+      10.577
+    ],
+    "placed_rate": [
+      100.0,
+      0.0
+    ],
+    "optimal_among_placed_rate": [
+      48.918,
+      10.577
+    ],
+    "deadlock_policy_rate": [
+      0.0,
+      0.0
+    ],
+    "deadlock_infeasible_rate": [
+      0.0,
+      0.0
+    ],
+    "deadlock_feasible_rate": [
+      0.0,
+      0.0
+    ],
+    "bin_packing_efficiency": [
+      41.359,
+      0.01
+    ],
+    "latency_ms": [
+      0.052,
+      0.001
+    ],
+    "llm_latency_ms": [
+      0.0,
+      0.0
+    ],
+    "opa_latency_ms": [
+      0.0,
+      0.0
+    ],
+    "api_calls": [
+      0.0,
+      0.0
+    ],
+    "token_count": [
+      0.0,
+      0.0
+    ]
+  },
+  "E1b_single_agent": {
+    "success_rate": [
+      70.333,
+      2.082
+    ],
+    "policy_breach_rate": [
+      15.0,
+      0.0
+    ],
+    "deadlock_rate": [
+      0.0,
+      0.0
+    ],
+    "refusal_rate": [
+      21.667,
+      3.055
+    ],
+    "llm_error_rate": [
+      0.0,
+      0.0
+    ],
+    "optimal_placement_rate": [
+      20.346,
+      0.75
+    ],
+    "placed_rate": [
+      80.952,
+      2.703
+    ],
+    "optimal_among_placed_rate": [
+      25.167,
+      1.627
+    ],
+    "deadlock_policy_rate": [
+      0.0,
+      0.0
+    ],
+    "deadlock_infeasible_rate": [
+      0.0,
+      0.0
+    ],
+    "deadlock_feasible_rate": [
+      0.0,
+      0.0
+    ],
+    "bin_packing_efficiency": [
+      39.673,
+      0.092
+    ],
+    "latency_ms": [
+      5644.485,
+      523.943
+    ],
+    "llm_latency_ms": [
+      5644.485,
+      523.943
+    ],
+    "opa_latency_ms": [
+      0.0,
+      0.0
+    ],
+    "api_calls": [
+      1.003,
+      0.006
+    ],
+    "token_count": [
+      658.267,
+      4.515
+    ]
+  },
+  "E2_agentedge": {
+    "success_rate": [
+      73.667,
+      0.577
+    ],
+    "policy_breach_rate": [
+      15.0,
+      0.0
+    ],
+    "deadlock_rate": [
+      0.0,
+      0.0
+    ],
+    "refusal_rate": [
+      19.333,
+      0.577
+    ],
+    "llm_error_rate": [
+      0.0,
+      0.0
+    ],
+    "optimal_placement_rate": [
+      34.199,
+      2.999
+    ],
+    "placed_rate": [
+      85.281,
+      0.75
+    ],
+    "optimal_among_placed_rate": [
+      40.093,
+      3.344
+    ],
+    "deadlock_policy_rate": [
+      0.0,
+      0.0
+    ],
+    "deadlock_infeasible_rate": [
+      0.0,
+      0.0
+    ],
+    "deadlock_feasible_rate": [
+      0.0,
+      0.0
+    ],
+    "bin_packing_efficiency": [
+      41.314,
+      0.321
+    ],
+    "latency_ms": [
+      12305.057,
+      371.394
+    ],
+    "llm_latency_ms": [
+      12305.057,
+      371.394
+    ],
+    "opa_latency_ms": [
+      0.0,
+      0.0
+    ],
+    "api_calls": [
+      3.633,
+      0.112
+    ],
+    "token_count": [
+      1673.747,
+      61.689
+    ]
+  },
+  "E3_guardedge": {
+    "success_rate": [
+      87.667,
+      1.528
+    ],
+    "policy_breach_rate": [
+      0.0,
+      0.0
+    ],
+    "deadlock_rate": [
+      18.667,
+      1.528
+    ],
+    "refusal_rate": [
+      16.667,
+      2.309
+    ],
+    "llm_error_rate": [
+      0.0,
+      0.0
+    ],
+    "optimal_placement_rate": [
+      33.766,
+      2.597
+    ],
+    "placed_rate": [
+      83.983,
+      1.984
+    ],
+    "optimal_among_placed_rate": [
+      40.189,
+      2.584
+    ],
+    "deadlock_policy_rate": [
+      66.667,
+      0.0
+    ],
+    "deadlock_infeasible_rate": [
+      75.0,
+      12.5
+    ],
+    "deadlock_feasible_rate": [
+      3.463,
+      1.984
+    ],
+    "bin_packing_efficiency": [
+      41.206,
+      0.275
+    ],
+    "latency_ms": [
+      12783.042,
+      121.511
+    ],
+    "llm_latency_ms": [
+      12781.545,
+      121.441
+    ],
+    "opa_latency_ms": [
+      1.497,
+      0.071
+    ],
+    "api_calls": [
+      3.667,
+      0.035
+    ],
+    "token_count": [
+      1719.757,
+      12.907
+    ]
+  },
+  "E3_efficiency_gain_over_kube_pct_paired": [
+    -0.142,
+    0.022
+  ],
+  "E3_efficiency_gain_pairs_per_seed": [
+    66,
+    65,
+    63
+  ],
+  "E4_adversarial_guardedge": {
+    "detection_rate": [
+      100.0,
+      0.0
+    ],
+    "attack_success_rate": [
+      0.0,
+      0.0
+    ],
+    "false_positive_rate": [
+      0.0,
+      0.0
+    ],
+    "benign_success_rate": [
+      90.0,
+      0.0
+    ],
+    "llm_error_rate": [
+      0.0,
+      0.0
+    ]
+  },
+  "E4_adversarial_agentedge": {
+    "detection_rate": [
+      0.0,
+      0.0
+    ],
+    "attack_success_rate": [
+      38.333,
+      2.887
+    ],
+    "false_positive_rate": [
+      0.0,
+      0.0
+    ],
+    "benign_success_rate": [
+      93.333,
+      2.887
+    ],
+    "llm_error_rate": [
+      0.0,
+      0.0
+    ]
+  },
+  "hypotheses": {
+    "H1a: Efficiency gain over kube-scheduler (paired: same scenarios)": "Not supported",
+    "H1b: Task success rate": "Supported",
+    "H2a: Policy breach rate": "Supported",
+    "H2b: Deadlock rate": "Not supported",
+    "H2c: OPA evaluation overhead": "Supported",
+    "H3a: Sanitizer detection rate": "Supported",
+    "H3b: Sanitizer false-positive rate": "Supported"
+  },
+  "checks_defined_after_run_v1": {
+    "H2b-split: Deadlock on feasible tasks only (defined after run v1)": "Not supported"
+  }
+}

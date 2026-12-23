@@ -1,0 +1,186 @@
+{
+  "run_id": "20261221T214122Z",
+  "git_commit": "8a7fa11",
+  "sources": {
+    "per_scenario_main.csv": "954926593bac38fa4999d5f5c97cd6ef3dbe86ae750c9edcc927c717697d4563",
+    "20261221T214122Z.jsonl": "fdc0c2ae45faf01200271044ecb64513301dd927d40700b14528554ef88d0b73",
+    "alibaba_traces_test.json": "1645295effdefd3654d73355d6b9cb4ed224a42ed3a702f040204fe3ea71c0cd"
+  },
+  "rows": 671,
+  "rows_per_system": {
+    "single-agent": 235,
+    "agentedge-k8s": 242,
+    "guardedge": 194
+  },
+  "rows_per_emulator_outcome": {
+    "placed": 668,
+    "rejected": 3
+  },
+  "unique_scenario_node_pairs": 142,
+  "plan_checks": {
+    "SingleAgent_proceed": 235,
+    "SingleAgent_deploy": 235,
+    "IntentAgent_deploy": 1801,
+    "PlanningAgent_proceed": 2168,
+    "IntentAgent_deploy_resources_differ": 12
+  },
+  "resource_differences": [
+    {
+      "agent": "IntentAgent",
+      "scenario_id": "test_trace_015",
+      "seed": 43,
+      "reply": [
+        1.33,
+        1024
+      ],
+      "request": [
+        1.333,
+        1024.0
+      ]
+    },
+    {
+      "agent": "IntentAgent",
+      "scenario_id": "test_trace_015",
+      "seed": 44,
+      "reply": [
+        1.33,
+        1024
+      ],
+      "request": [
+        1.333,
+        1024.0
+      ]
+    },
+    {
+      "agent": "IntentAgent",
+      "scenario_id": "test_trace_015",
+      "seed": 43,
+      "reply": [
+        1.33,
+        1024
+      ],
+      "request": [
+        1.333,
+        1024.0
+      ]
+    },
+    {
+      "agent": "IntentAgent",
+      "scenario_id": "test_trace_015",
+      "seed": 44,
+      "reply": [
+        1.33,
+        1024
+      ],
+      "request": [
+        1.333,
+        1024.0
+      ]
+    },
+    {
+      "agent": "IntentAgent",
+      "scenario_id": "test_trace_015",
+      "seed": 43,
+      "reply": [
+        1.33,
+        1024
+      ],
+      "request": [
+        1.333,
+        1024.0
+      ]
+    },
+    {
+      "agent": "IntentAgent",
+      "scenario_id": "test_trace_015",
+      "seed": 44,
+      "reply": [
+        1.33,
+        1024
+      ],
+      "request": [
+        1.333,
+        1024.0
+      ]
+    },
+    {
+      "agent": "IntentAgent",
+      "scenario_id": "test_trace_015",
+      "seed": 43,
+      "reply": [
+        1.33,
+        1024
+      ],
+      "request": [
+        1.333,
+        1024.0
+      ]
+    },
+    {
+      "agent": "IntentAgent",
+      "scenario_id": "test_trace_015",
+      "seed": 44,
+      "reply": [
+        1.33,
+        1024
+      ],
+      "request": [
+        1.333,
+        1024.0
+      ]
+    },
+    {
+      "agent": "IntentAgent",
+      "scenario_id": "test_trace_015",
+      "seed": 43,
+      "reply": [
+        1.33,
+        1024
+      ],
+      "request": [
+        1.333,
+        1024.0
+      ]
+    },
+    {
+      "agent": "IntentAgent",
+      "scenario_id": "test_trace_015",
+      "seed": 44,
+      "reply": [
+        1.33,
+        1024
+      ],
+      "request": [
+        1.333,
+        1024.0
+      ]
+    },
+    {
+      "agent": "IntentAgent",
+      "scenario_id": "test_trace_015",
+      "seed": 43,
+      "reply": [
+        1.33,
+        1024
+      ],
+      "request": [
+        1.333,
+        1024.0
+      ]
+    },
+    {
+      "agent": "IntentAgent",
+      "scenario_id": "test_trace_015",
+      "seed": 44,
+      "reply": [
+        1.33,
+        1024
+      ],
+      "request": [
+        1.333,
+        1024.0
+      ]
+    }
+  ],
+  "resource_differences_on_placed_scenarios": []
+}

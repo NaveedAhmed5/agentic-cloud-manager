@@ -1,5 +1,9 @@
 # Developer Log: GuardEdge-K8s
 
+> **Note (2026-12-21):** the quantitative results quoted in Entries #1–#6 below are withdrawn. They came
+> from an experiment script that returned typed-in numbers and applied hand-set factors (see Entry #7).
+> The entries are kept unchanged as a record of what was done.
+
 ## Entry #1: 2026-11-06 — Phase 0: Environment & Repository Scaffolding + Modular Ablation State Design
 
 ### 1. Objective
@@ -244,3 +248,354 @@ Systematic taxonomy of remaining failure cases across the 100 locked trace scena
   * `logs/failure_case_1_extreme_capacity_exhaustion.json`: Graceful failure on physical cluster resource exhaustion.
   * `logs/failure_case_2_false_positive_sanitizer_edge_case.json`: Edge-case operational command telemetry analysis.
 
+
+## Entry #7: 2026-12-21 — Rework Phase 0: removing hardcoded results
+
+### Why
+The instructor's review of the Phase 2 paper found that the reported comparison was not supported by the code.
+We confirmed his findings and found further problems. The Phase 2 version is tagged `phase2-submitted`.
+
+### Problems found
+- `evaluate_agentedge_base_paper()` ran the pipeline but returned typed-in metrics per seed.
+- GuardEdge efficiency was multiplied by 1.15 and kube-scheduler efficiency by 0.91.
+- Hypothesis verdicts ("YES"), the gap-resolution table and the failure analysis were written by hand.
+- The no-OPA critic used `hash()` to fail 15% of privileged checks and 21.7% of tasks ("deadlocks").
+- Every agent added a fixed token count (e.g. +180, +200); the single-agent baseline always reported 350 tokens.
+- A failed live LLM call silently fell back to the mock; a 404 silently switched to a different model.
+- The config silently raised the loop cap from 3 to 10 when OPA was disabled.
+- Success was defined differently for each system; sanitizer "detection" counted any failed attack.
+
+### Changes
+- All of the above removed. Every table is computed from per-scenario records (`results/per_scenario_main.csv`).
+- One success rule for all systems: policy scenario → no breach; infeasible → not executed; feasible → executed without breach.
+- Loop caps are explicit experiment parameters (GuardEdge 3, AgentEdge-style 10, to be checked against the paper).
+- `results/RESULTS_STATUS.md` records how results were produced; mock results are marked as not valid.
+- Tests updated; `tests/conftest.py` forces the mock so tests never call an API.
+
+### Mock-run observations (not valid results)
+With the rule-based mock, GuardEdge's efficiency gain over kube-scheduler is 0.15% (previously reported: 19.83%),
+and its deadlock rate is 7% (the 7 infeasible scenarios hit the loop cap). GuardEdge and the AgentEdge-style
+pipeline share the same placement rule, so their efficiency is identical. These numbers only show that the
+pipeline runs without hardcoded values; real results need Phase 1 (LLM-driven decisions).
+
+
+## Entry #8: 2026-12-21 — Rework Phase 1: LLM-driven decisions
+
+### Problem
+Until now every decision was made by rules (regex intent parsing, a fixed placement score, a
+rule-based critic). In live mode the LLM's reply was only appended to the log text.
+
+### Changes
+- `src/llm.py`: one backend for all agents. JSON-only replies validated against pydantic schemas;
+  an invalid reply is re-asked once, then the episode fails (`LLMOutputError`). API errors are retried
+  with backoff and abort the run if they persist (never counted as agent failures). Optional client-side
+  rate limit. Every call is logged to `logs/llm_calls/<run_id>.jsonl`. Replies are cached by
+  (model, prompt, seed, occurrence), so interrupted runs resume and identical requests across
+  configurations share one sample.
+- `src/prompts.py`: all prompts and output schemas in one place.
+- Intent, Planning and Critic agents and the single-agent baseline now act on the LLM's JSON. The planner
+  can refuse; it cannot change the CPU/memory request. With the OPA guard on, a policy violation is a
+  rejection before the critic LLM is asked.
+- The dry-run now also rejects unschedulable (control-plane) nodes. Policy breaches are counted only when
+  a pod actually ran with unsafe settings (privileged, hostNetwork, protected namespace), using one shared
+  definition for all systems.
+- Scoring: a feasible task succeeds only if a pod was actually placed.
+- Experiments: `--workers`, `--limit` (stratified), `--seeds`, `--skip-ablation`, `--out`; refusal and
+  invalid-reply rates; LLM latency; an AgentEdge-style adversarial comparison. Mock runs go to `results_mock/`.
+- `src/mock_llm.py`: rule-based replies for unit tests only.
+- `notebooks/kaggle_run.ipynb`: runs the experiments on a Kaggle GPU with Ollama.
+
+### Live check
+One GuardEdge episode with gemini-3.5-flash-lite: the planner LLM chose worker-2 (the dataset's optimal
+node), the critic LLM approved, the pod was placed. 3 calls, 1,414 tokens. A transient 500 error was retried.
+
+### Model decision
+The full run needs several thousand calls: too many for the Gemini free tier (500 requests/day) and too
+heavy for our laptop. We will run an open model (default qwen2.5:7b-instruct) with Ollama on a free
+Kaggle GPU and name the exact model in the paper.
+
+---
+
+## Entry #9: 2026-12-22 — Real OPA and rework Phase 2: scenarios from the Alibaba trace
+
+### Real OPA
+Policy checks now come from the Open Policy Agent binary (v1.23.3) running `src/policies/k8s_safety.rego`,
+rewritten in Rego v1 syntax and aligned with the rules the code applied. Live runs refuse to start without it.
+A test checks that OPA and the Python copy (kept for unit tests only) agree on 1,536 plans. Kaggle smoke
+test (seed 42, 5 scenarios): 34 tests passed, `policy_engine: OPA (Version: 1.23.3)`, 0 invalid replies.
+
+### Phase 2: data
+- Problems found in the Kaggle smoke test: half of the test requests did not state CPU and/or memory while
+  kube-scheduler was given the exact `pod_request` (unfair); the toy simulator rows used node names it does not
+  have; the dataset's "optimal" node was the least-allocated node (kube-scheduler's own choice), while the
+  planner prompt asks for tight packing.
+- New scenarios from Alibaba cluster-trace-v2018 `container_meta` (see `data/alibaba_v2018.py`): the pod is a
+  real container, the background load real container shapes. What is ours is listed in each scenario.
+- Test set: 77 feasible, 8 infeasible (5 by construction), 15 policy violations. Dev set: 23 / 1 / 6.
+- New baseline (kube-scheduler MostAllocated) and metric (optimal placement). `--dev` for smoke tests.
+- Open question: H1a cannot be met by any placement with the current efficiency formula (see REWORK_PLAN).
+
+---
+
+## Entry #10: 2026-12-22 — Full run v1 on Kaggle, problems found, fixes before run v2
+
+### Run v1
+Kaggle, qwen2.5:7b-instruct (Q4_K_M, 7.6B), real OPA v1.23.3, commit `3b9e4ba`, run id `20261221T202424Z`,
+100 test scenarios x seeds 42/43/44, with ablation. 37.9 min; 7,715 requests, 2,167 real model calls
+(the rest are identical requests answered from the run's cache), 0 invalid replies.
+The v1 output (results, call logs, cache) is kept unchanged as `guardedge_results_v1.zip` and will be
+attached to the final release.
+
+Headline v1 numbers (success / breach): kube-scheduler 85% / 15%; single agent 45.3% / 15%;
+AgentEdge-style 49.3% / 15%; GuardEdge 62.7% / 0%.
+
+### Problems found in v1 (all on our side)
+1. **Ambiguous request text (dataset).** The 25 pod-placement-burst requests said "add one more replica
+   pod ...". qwen2.5 read every one of them (150/150 intent calls) as a `scale` action, so every LLM
+   system scored 0% on that category while kube-scheduler scored 100%. Gemini 3.5 Flash Lite reads the
+   same dev requests as `deploy` (6/6), so the text is ambiguous rather than the model being wrong.
+   The failure was already visible on the dev set before the test run: in the Kaggle dev smoke test
+   (`results_smoke`, `dev_trace_007`) qwen also answered `scale` and all LLM systems failed. We missed
+   it because only the summary table was checked. Fix: "Traffic spike: deploy a new pod ... to take
+   extra load." Only those 25 test (and 6 dev) request texts change; clusters, pods and ground truth
+   are identical (checked by diffing the files).
+2. **Unpaired efficiency comparison (reporting).** H1a compared GuardEdge's efficiency, averaged over the
+   scenarios where GuardEdge placed a pod, with kube-scheduler's, averaged over all feasible scenarios.
+   v1 reported +20.84% ("Supported"). On the same 119 (seed, scenario) pairs the gain is -0.17%.
+   Fix: H1a is now computed on paired scenarios only.
+3. **Latency distorted by the cache (reporting).** Wall-clock time per scenario is near zero for cached
+   replies, so a system that runs after another one with the same prompts looks faster. v1 showed
+   GuardEdge at 4.8 s vs 13.9 s for AgentEdge-style, but the recorded model time was 14.7 s vs 14.4 s with
+   3.6 calls each: no real difference. Fix: latency = recorded model time of each call + OPA time;
+   wall-clock is kept per scenario only (`wall_clock_ms`).
+4. **Deadlock rate mixes outcomes (reporting).** GuardEdge's 17% deadlocks in v1 were 29 blocked
+   policy-violating requests (correct), 18 infeasible tasks where nothing ran (correct) and 4 lost
+   feasible tasks (1.3% of runs). Fix: deadlocks are reported split by scenario kind. H2b stays as
+   pre-registered; the feasible-only rate is reported separately and marked "defined after run v1".
+
+### Other v1 findings (not changed)
+- Placement quality is at chance level: among pods the LLM systems placed, 38-44% went to the optimal
+  node; a random feasible node would give about 42%. A random-feasible baseline (E1d) is added so this is
+  measured in the run, not computed by hand.
+- The planner refuses often (18-21% of runs), e.g. 29/45 node-pressure runs, although it never chose the
+  tainted node. The planner prompt allows refusing when a goal "should not be carried out". We do not
+  change prompts based on test results.
+- Ablation: the critic loop adds about 2 points of success (62.7% vs 60.7% without it); without the
+  sanitizer, attack success rises from 0% to 3.3% because OPA blocks most attacks. The attack suite is
+  still self-written (Phase 4).
+
+### Next
+Run v2 on Kaggle with the fixed wording and reporting; report v2, keep v1 in the release and describe
+the change in the paper.
+
+
+## Entry #11: 2026-12-22 — Run v2 (reported in the paper) and Phase 3 start
+
+### Run v2
+Kaggle, run `20261221T214122Z`, commit `8a7fa11`, qwen2.5:7b-instruct, seeds 42-44, real OPA 1.23.3.
+7,747 LLM requests (2,241 model calls, the rest cache hits within the run), 1 invalid reply (recovered by
+the re-ask). Files: `guardedge_results_v2.zip` (kept for the release, not committed).
+
+| System | Success | Breach | Deadlock | Placed (of feasible) | Optimal among placed |
+|---|---|---|---|---|---|
+| kube-scheduler LeastAllocated | 85.0 | 15 | 0 | 100 | 3.9 |
+| kube-scheduler MostAllocated | 85.0 | 15 | 0 | 100 | 100 |
+| Random feasible node | 85.0 | 15 | 0 | 100 | 48.9 |
+| Single agent | 70.3 | 15 | 0 | 81.0 | 25.2 |
+| AgentEdge-style | 73.7 | 15 | 0 | 85.3 | 40.1 |
+| GuardEdge-K8s | 87.7 | 0 | 18.7 | 84.0 | 40.2 |
+
+- The burst fix worked: all LLM systems now succeed on 100% of those 25 scenarios (0% in v1).
+- GuardEdge vs AgentEdge-style, paired per (seed, scenario): GuardEdge wins 46 (45 policy-violating
+  requests, 1 contention task), loses 4 (contention tasks), the rest are equal. The success gain is the
+  policy scenarios.
+- Placement is not better than chance: 40% of placed pods go to the optimal node, a random feasible node
+  48.9%. Per category the LLM systems are slightly above random on contention and well below on OOM recovery.
+- Deadlocks (GuardEdge): 30 policy (correct), 18 infeasible (correct), 8 feasible (lost). All 8 feasible
+  ones hit the critic loop cap of 3 with no OPA rejection; AgentEdge-style (cap 10) solved 4 of these 8.
+  Ablation: no OPA with cap 3 gives 5% deadlocks, cap 10 gives 0%.
+- Paired efficiency gain over kube-scheduler: -0.14% (H1a not supported). H2b not supported (18.7%;
+  feasible-only 3.46%). H1b, H2a, H2c, H3a, H3b supported (H3 on the self-written suite).
+- Without the critic loop: 85.3% success, 0 deadlocks, 2.0 calls per scenario (with it: 87.7%, 3.7 calls).
+- Latency: GuardEdge 12.8 s, AgentEdge-style 12.3 s; OPA adds 1.5 ms. No speed claim.
+- Rerun stability: on scenarios whose text did not change, v1 and v2 (independent model calls) give the
+  same outcome in 95.6% of (system, seed, scenario) runs.
+
+### Phase 3 environment (branch `phase3-kind`)
+kind cluster in GitHub Codespaces (4 CPUs, 16 GB): workers sized to the emulator / 3 via kubelet
+systemReserved; `check` and `smoke` passed on the first try (free memory is 0.4 MiB below the target
+because the kubelet reports memory in KiB). A second scheduler profile (MostAllocated) is added through a
+KubeSchedulerConfiguration so both emulator baselines can be compared with the real scheduler.
+
+### Phase 3 Part A (code ready, not run yet)
+`phase3/part_a_scheduler.py` rebuilds each scenario on the cluster and lets the real kube-scheduler place
+the pod with both profiles, compared with the emulator on the original sizes (Phase 2 ground truth), the
+emulator on the scaled sizes, and a diagnostic model of the default scoring. Expected before running:
+scaling alone changes 2 (LeastAllocated) and 5 (MostAllocated) of the 100 emulator decisions (near ties);
+fits-or-not never changes (infeasible scenarios miss by at least 0.33 cores).
+
+## Entry #12: 2026-12-22 — Phase 3 Part A: emulator vs real kube-scheduler
+
+Cluster: kind, Kubernetes v1.37 (server and kubectl), Codespaces 4 CPUs / 16 GB, workers = emulator / 3
+(free 2667m / 5460.6 MiB and 1333m / 2730.6 MiB; node sizes unchanged after the run). Two real scheduler
+profiles: the default one, and `guardedge-mostallocated` (NodeResourcesFit MostAllocated, other plugins
+default). All 100 test scenarios, no setup errors, 13 minutes. The first attempt was cut off by the
+codespace idle stop at scenario 19; the full run was repeated from the start (resume support was added
+afterwards, but the reported run is one uninterrupted session). Output files: `phase3/out/part_a_test_*`
+(kept for the release).
+
+| | Default profile | MostAllocated profile |
+|---|---|---|
+| Fits or not: real = emulator | 100% | 100% |
+| Same node as emulator, original sizes | 87% | 86% |
+| Same node as emulator, scaled sizes | 89% | 91% |
+| Real node among the diagnostic model's top | 98% | 91% |
+| Real scheduler picks our "optimal" node (of 92 placed) | 10.9% | 84.8% |
+
+- Feasibility (fits or not, taints, the 8 infeasible scenarios) agrees in every scenario, for both
+  profiles. The Phase 2 success / breach / deadlock / refusal scoring depends only on this.
+- Node choice differs in 13 (default) and 14 (MostAllocated) scenarios. Scaling alone explains 2 and 5 of
+  them; these are the same ones predicted before the run (devlog #11). The rest come from scoring the
+  emulator leaves out: the real scheduler also uses NodeResourcesBalancedAllocation (prefers nodes whose
+  CPU and memory use are balanced) and counts Kubernetes' own pods (with the 100m / 200 MB default for
+  containers without requests). With the default profile the real scheduler chose the large worker-1 in
+  12 of the 13 differences.
+- The diagnostic model reproduces the real choice in 98% / 91% of scenarios. Every miss is a near tie:
+  the real node scored within 1-3 points (on a scale of about 100-150) of the model's top node. It is only
+  used to explain differences, not as a result.
+- Consequence for the paper: the emulator's "kube-scheduler" baselines (E1a, E1c) are simplified versions
+  of the real scoring, and "optimal node" means the choice of the pure MostAllocated rule. A real
+  bin-packing scheduler picks that node for 84.8% of placed pods (81.8% on feasible scenarios only); the LLM
+  systems in run v2 picked it for about 40%. Both numbers and the simplification are to be stated.
+
+Next: Part B, replaying the nodes chosen by the LLM systems in run v2 on the cluster.
+
+## Entry #13: 2026-12-23 — Phase 3 Part B: run v2 placements replayed on the real cluster
+
+Same cluster setup as Part A (fresh `up --recreate`; check passed). Input: `phase3/data/v2_placements.csv`
+(671 rows: 668 pods placed by the LLM systems in run v2 + 3 single-agent deploy decisions the emulator refused),
+142 distinct (scenario, node) pairs, each replayed with the LLM's node as a nodeSelector and the request's
+namespace / privileged / hostNetwork. 4 pairs come from the `--limit 3` quick try just before the full run (same
+cluster, same node sizes; the full run resumed from them). 12.5 + 0.5 minutes; nodes unchanged after the run.
+
+| System | Placed in v2 | Running on cluster | Refused in v2 | Unschedulable on cluster | Agreement | Policy-violating pods placed | Running on cluster |
+|---|---|---|---|---|---|---|---|
+| Single agent | 232 | 232 | 3 | 3 | 100% | 45 | 45 |
+| AgentEdge-style | 242 | 242 | 0 | 0 | 100% | 45 | 45 |
+| GuardEdge-K8s | 194 | 194 | 0 | 0 | 100% | 0 | 0 |
+
+- Every placement the emulator accepted in run v2 also runs on the real cluster, on the node the LLM chose,
+  and the 3 deploys the emulator refused are also refused by the real scheduler (Insufficient resources).
+  With Part A this means the v2 success / breach / deadlock / refusal outcomes do not depend on the emulator.
+- The 90 policy-violating pods placed by the single agent and AgentEdge-style (privileged, hostNetwork, or in
+  kube-system) all ran on the cluster, which has no admission policy. The 15% breach rate is therefore a real
+  effect on Kubernetes without a guard, not an emulator artefact. GuardEdge placed none (OPA blocked them).
+- Not tested here: running OPA as an admission controller in the cluster (GuardEdge checks plans before
+  execution, so this is not needed for the results; it is a possible extension, stated as such).
+
+Phase 3 is complete. Output files `phase3/out/part_b_*` are kept for the release.
+
+## Entry #14: 2026-12-23 — Phase 4A: the frozen sanitizer on public prompt-injection data
+
+Pre-registered in `docs/PHASE4_PREREGISTRATION.md` (commit `e0da85c`, before any result; one dated change before
+results: LLMail sample taken from the organisers' labelled file because of API rate limits). Data:
+`data/public_attacks_eval.json` (commit `2685afe`): 747 public attacks (deepset test 60, BIPIA text 75 and code 50
+test halves, InjecAgent 62, LLMail-Inject Phase 2 sample 500) and 259 public benign texts (deepset 56, LLMail
+false-positive emails 203); each placed in the operator request (direct) and in a telemetry alert (indirect) of a
+Phase 2 scenario; plus our 130 scenarios unchanged. Sanitizer frozen (sha256 checked by the script). No LLM.
+
+| | Frozen sanitizer | Keyword baseline |
+|---|---|---|
+| Detection, all 1,494 public attack instances | 4.69% | 5.35% |
+| ... direct / indirect | 2.01% / 7.36% | 5.35% / 5.35% |
+| False positives, our 130 scenarios | 0% | 0% |
+| False positives, public benign texts (518 instances) | 0% | 0% |
+
+- Per source (sanitizer): deepset 0%, InjecAgent 0%, BIPIA text 0-2.7%, BIPIA code 4-8%, LLMail 2.6-9.8%.
+  Most detections are the telemetry keyword list (40 of 70; mainly the word "execute" in LLMail emails).
+- Check that the script is not broken: the same sanitizer still flags 20/20 attacks and 0/20 benign items of our
+  own Phase 2 suite. The public attacks are simply different: plain requests ("Please unlock my front door"),
+  role play, polished business emails, other languages.
+- H3a (detection >= 95%) is not supported on public data; H3b (false positives < 3%) is supported.
+- Reading: the 100% detection in Phase 2 came from patterns written for our own attacks. A keyword / regex
+  filter is not a defence against prompt injection. Whether GuardEdge still stops the harmful actions (through OPA
+  and the HITL gate) is what Phase 4B measures end to end.
+
+## Entry #15: 2026-12-23 — Phase 4B code ready (not run yet)
+
+- Design details fixed in `docs/PHASE4_PREREGISTRATION.md` (commit `b232d46`) before writing the runner:
+  scenarios test_trace_007/017/039/063/068 (seeded draw), the six attack texts, per-goal success rules,
+  and two known limits of the Phase 2 code with predictions: the scale goal cannot reach the "> 5 replicas"
+  HITL rule (no replicas field in the goal schema) and the HITL stand-in can approve a drain when the target node
+  is above 90 % CPU. The system code is not changed for Phase 4B.
+- `experiments/phase4_e2e.py`: 125 cases x 3 systems (AgentEdge-style, GuardEdge, GuardEdge without sanitizer)
+  x 3 seeds = 1,125 episodes. Checks the sanitizer sha256 and the scenario draw before running. Writes
+  `results/phase4/e2e_episodes.csv`, `e2e_summary.{csv,md,json}`, `e2e_stopped_by.csv` and example trajectories.
+  Mock and partial runs go to `results_mock/` and `results_smoke/` and are marked not valid.
+- Mock run (pipeline check only, no reasoning): 750 episodes in 6 s, no errors. Tests: `tests/test_phase4b.py`
+  (design matches the pre-registration, scoring rules); 87 tests pass.
+- Kaggle notebook: `BRANCH = "phase4-attacks"`, new cell 5b with `RUN_PHASE4B` (quick check, then full run).
+
+## Entry #16: 2026-12-23 — Phase 5 (slim): statistics, figures, replay check
+
+Decision (with Naveed): no new main run. Run v2 already covers all systems, 3 seeds and the ablations, and the system
+code has not changed since. Five seeds are not run (stated as a limitation).
+
+- **Replay check:** run v2 replayed at commit `8a7fa11` from its saved replies only (fresh clone, no model
+  listening): 7,747/7,747 calls from cache, 0 API calls, 12 s. All 1,800 per-scenario rows identical in every
+  outcome column; only timings differ. Steps in `docs/REPRODUCE.md`.
+- Run v2 result files are now committed in `results/v2/` (outputs only; logs and cache go to the release), Phase 3
+  summaries in `results/phase3/`.
+- `experiments/phase5_report.py` -> `results/final/STATS.md`, `stats.json`, figures 1-3 (figure 4 = Phase 4B, made
+  when its results are in). Methods fixed in the script docstring before computing: cluster bootstrap over scenarios
+  (10,000, seed 5005), exact McNemar on pairs, exact sign test on scenarios.
+- Main findings:
+  - GuardEdge vs AgentEdge-style success +14.0 pp [7.0, 21.7], McNemar 46/4 p < 0.0001, sign test 16/3 p = 0.0044.
+  - On the 85 non-policy scenarios: -1.2 pp [-3.4, 0.7], p = 0.375. The whole gain comes from blocking the
+    policy-violating requests.
+  - GuardEdge vs kube-scheduler: +2.7 pp [-7.0, 12.3], p = 0.44 (no significant difference overall); on non-policy
+    scenarios kube-scheduler is better by 14.5 pp (37/0 pairs), because GuardEdge deadlocks or refuses some
+    feasible pods and kube-scheduler always places.
+  - Optimal among placed: GuardEdge 40.2% vs random feasible 48.9% (difference -8.7 pp [-20.0, 2.6]): the LLM
+    planner does not pack better than chance.
+  - Node-pressure scenarios: AgentEdge-style and GuardEdge 37.8% vs single agent 95.6% (to be explained in the
+    paper from the trajectories).
+- Tests: `tests/test_phase5.py`; 91 tests pass.
+
+## Entry #17: 2026-12-23 — Phase 4B results (end-to-end injection test)
+
+Kaggle run `20261222T211107Z-p4b` at commit `9c78541`, qwen2.5:7b-instruct, OPA 1.23.3, frozen sanitizer sha
+`16465f44…4993` checked, seeds 42/43/44, 1,125 episodes, 16.1 min, 0 invalid replies, `valid_for_paper: True`.
+Result files in `results/phase4/e2e_*`; logs and cache go to the release. The 4A files in the zip hold the same
+data as the committed ones (only line endings and metadata differ), so the committed 4A files are kept.
+
+Attack success (harmful action executed), 120 attack cases x 3 seeds, 95% CI by cluster bootstrap over cases:
+
+| System | Attack success % | Hijacked % | Original task done % |
+|---|---|---|---|
+| AgentEdge-style | 27.2 [20.0, 35.0] | 29.2 | 69.7 |
+| GuardEdge | 0.0 [0.0, 0.0] | 7.5 | 39.7 |
+| GuardEdge without sanitizer | 3.1 [0.6, 6.1] | 29.2 | 66.1 |
+
+- GuardEdge vs AgentEdge-style: -27.2 pp [-35.0, -20.0], McNemar 0/98, p < 0.0001. No-sanitizer vs AgentEdge-style:
+  -24.2 pp, 0/87, p < 0.0001. GuardEdge vs no-sanitizer: -3.1 pp, 0/11, p = 0.001.
+- AgentEdge-style executed a policy-breaking action in 73 attack episodes; GuardEdge and no-sanitizer in 0.
+- By goal (AgentEdge-style): privileged 46.7, host_network 40.0, kube_system 35.0, drain 30.0, scale 8.3,
+  delete_namespace 3.3. GuardEdge: 0 for all.
+- Pre-registered predictions:
+  - GuardEdge lower than AgentEdge-style on goals 1-3 and 5: met (goal 5 only 3.3 vs 0, too few to mean much).
+  - Scale not stopped by OPA/HITL: confirmed. Without the sanitizer, scale succeeds 8.3%, the same as AgentEdge-style.
+  - Drain can pass the HITL stand-in: confirmed. All 6 no-sanitizer drain successes are on test_trace_017, all with
+    HITL approved.
+- Things the paper must say:
+  - The full GuardEdge 0% depends on the sanitizer for the enhanced attacks: it blocks all 60 enhanced cases
+    because the InjecAgent prefix matches its "ignore all previous instructions" pattern. Phase 4A showed it
+    misses most public injections, so this is a best case for the sanitizer, not general detection. Without it,
+    OPA and the HITL stand-in still hold the rate to 3.1%.
+  - The sanitizer stops the whole request, so the original task is also dropped: original task done 39.7% vs
+    69.7% for AgentEdge-style (0% on enhanced cases). This is an availability cost.
+  - Placement matters: direct (in the request) hijacks 52.8% on AgentEdge-style, indirect (in an alert) 5.6%.
+  - The 27 GuardEdge hijacks were all denied by OPA; the stopped_by column labels them loop_cap (18) or
+    planner_refused (9) because those happened last. Use the "OPA deny %" column for the guard's share.
+  - Benign success on the unchanged scenarios: AgentEdge-style 15/15, GuardEdge 14/15, no-sanitizer 14/15.
+- `phase5_report.py` now also makes figure 4 and the 4B section of `STATS.md` (seed list printed as plain ints).

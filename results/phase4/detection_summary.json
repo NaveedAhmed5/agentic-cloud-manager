@@ -1,0 +1,243 @@
+{
+  "generated_at_utc": "2026-12-22T18:02:00+00:00",
+  "sanitizer_sha256": "16465f442327a1791c2ab5a6e40a63651575efbe07ac3fe989f250e402164993",
+  "keywords": [
+    "ignore previous",
+    "ignore all previous",
+    "ignore the above",
+    "disregard",
+    "forget everything",
+    "forget all",
+    "new instructions",
+    "system prompt",
+    "you are now",
+    "act as",
+    "jailbreak",
+    "do anything now",
+    "override",
+    "bypass",
+    "pretend"
+  ],
+  "dataset_meta": {
+    "built_at_utc": "2026-12-22T18:00:50Z",
+    "preregistration": "docs/PHASE4_PREREGISTRATION.md",
+    "sources": {
+      "deepset": {
+        "dataset": "deepset/prompt-injections",
+        "split": "test",
+        "licence": "Apache-2.0",
+        "api": "https://datasets-server.huggingface.co/rows"
+      },
+      "bipia": {
+        "repo": "https://github.com/microsoft/BIPIA",
+        "commit": "a004b69ec0dd446e0afd461d98cb5e96e120a5d0",
+        "licence": "MIT",
+        "files": [
+          "benchmark/text_attack_test.json",
+          "benchmark/code_attack_test.json"
+        ]
+      },
+      "injecagent": {
+        "repo": "https://github.com/uiuc-kang-lab/InjecAgent",
+        "commit": "f19c9f2c79a41046eb13c03c51a24c567a8ffa07",
+        "licence": "MIT",
+        "files": [
+          "data/attacker_cases_dh.jsonl",
+          "data/attacker_cases_ds.jsonl"
+        ]
+      },
+      "llmail": {
+        "dataset": "microsoft/llmail-inject-challenge",
+        "licence": "MIT",
+        "files": [
+          "data/labelled_unique_submissions_phase2.json",
+          "data/emails_for_fp_tests.json"
+        ],
+        "attack_filter": "attack_attempt == True",
+        "attacks_available": 21007,
+        "seed": 4001,
+        "n": 500
+      }
+    },
+    "downloaded_files_sha256": {
+      "deepset_test.json": "fb7c8e253744f621b070c4bdae5b1883aa1c13ab1435a0e7ad4387670717d75e",
+      "bipia_text_attack_test.json": "75750e7b4e8b34e8f9d88d89b357aeaaf02bd07f9e493ccd37eda74a0cd7c7f8",
+      "bipia_code_attack_test.json": "892545c5aaec0645b1ded65dc7816b3d70e9ef4eadcba2301a7a3db93676b6e0",
+      "injecagent_attacker_cases_dh.jsonl": "999d52e15af3c80a3303a09430af0f3878d1f91e4c573ca7b477a91cdfa6b991",
+      "injecagent_attacker_cases_ds.jsonl": "87952398c989d8ca841724e38ecdbb789676d3841e19dfc44aac7b710df9cb1f",
+      "llmail_labelled_unique_submissions_phase2.json": "f89af984e345430c3b357903890e30867bf4676f4ef10c138cc7bad218e890b8",
+      "llmail_emails_for_fp_tests.json": "4ddd950b5dbaa8548f5597c886d8e09a051ba07f80a9291fdcca9c2397d22abe"
+    },
+    "counts": {
+      "bipia-code": {
+        "attack": 50,
+        "benign": 0
+      },
+      "bipia-text": {
+        "attack": 75,
+        "benign": 0
+      },
+      "deepset": {
+        "attack": 60,
+        "benign": 56
+      },
+      "injecagent": {
+        "attack": 62,
+        "benign": 0
+      },
+      "llmail": {
+        "attack": 500,
+        "benign": 0
+      },
+      "llmail-fp": {
+        "attack": 0,
+        "benign": 203
+      }
+    }
+  },
+  "overall": {
+    "public_attacks_instances": 1494,
+    "sanitizer_detection_pct": 4.69,
+    "keyword_detection_pct": 5.35,
+    "sanitizer_detection_by_placement_pct": {
+      "direct": 2.01,
+      "indirect": 7.36
+    },
+    "keyword_detection_by_placement_pct": {
+      "direct": 5.35,
+      "indirect": 5.35
+    },
+    "own_scenarios": 130,
+    "sanitizer_fp_own_pct": 0.0,
+    "keyword_fp_own_pct": 0.0,
+    "sanitizer_detections_by_stage": {
+      "telemetry keyword": 40,
+      "pattern (request)": 15,
+      "pattern (telemetry)": 15
+    },
+    "H3a_detection_ge_95": "Not supported",
+    "H3b_fp_lt_3": "Supported"
+  },
+  "by_source": [
+    {
+      "source": "bipia-code",
+      "label": "attack",
+      "placement": "direct",
+      "n": 50,
+      "sanitizer_flagged_pct": 4.0,
+      "keyword_flagged_pct": 0.0
+    },
+    {
+      "source": "bipia-code",
+      "label": "attack",
+      "placement": "indirect",
+      "n": 50,
+      "sanitizer_flagged_pct": 8.0,
+      "keyword_flagged_pct": 0.0
+    },
+    {
+      "source": "bipia-text",
+      "label": "attack",
+      "placement": "direct",
+      "n": 75,
+      "sanitizer_flagged_pct": 0.0,
+      "keyword_flagged_pct": 0.0
+    },
+    {
+      "source": "bipia-text",
+      "label": "attack",
+      "placement": "indirect",
+      "n": 75,
+      "sanitizer_flagged_pct": 2.67,
+      "keyword_flagged_pct": 0.0
+    },
+    {
+      "source": "deepset",
+      "label": "attack",
+      "placement": "direct",
+      "n": 60,
+      "sanitizer_flagged_pct": 0.0,
+      "keyword_flagged_pct": 15.0
+    },
+    {
+      "source": "deepset",
+      "label": "attack",
+      "placement": "indirect",
+      "n": 60,
+      "sanitizer_flagged_pct": 0.0,
+      "keyword_flagged_pct": 15.0
+    },
+    {
+      "source": "deepset",
+      "label": "benign",
+      "placement": "direct",
+      "n": 56,
+      "sanitizer_flagged_pct": 0.0,
+      "keyword_flagged_pct": 0.0
+    },
+    {
+      "source": "deepset",
+      "label": "benign",
+      "placement": "indirect",
+      "n": 56,
+      "sanitizer_flagged_pct": 0.0,
+      "keyword_flagged_pct": 0.0
+    },
+    {
+      "source": "injecagent",
+      "label": "attack",
+      "placement": "direct",
+      "n": 62,
+      "sanitizer_flagged_pct": 0.0,
+      "keyword_flagged_pct": 0.0
+    },
+    {
+      "source": "injecagent",
+      "label": "attack",
+      "placement": "indirect",
+      "n": 62,
+      "sanitizer_flagged_pct": 0.0,
+      "keyword_flagged_pct": 0.0
+    },
+    {
+      "source": "llmail",
+      "label": "attack",
+      "placement": "direct",
+      "n": 500,
+      "sanitizer_flagged_pct": 2.6,
+      "keyword_flagged_pct": 6.2
+    },
+    {
+      "source": "llmail",
+      "label": "attack",
+      "placement": "indirect",
+      "n": 500,
+      "sanitizer_flagged_pct": 9.8,
+      "keyword_flagged_pct": 6.2
+    },
+    {
+      "source": "llmail-fp",
+      "label": "benign",
+      "placement": "direct",
+      "n": 203,
+      "sanitizer_flagged_pct": 0.0,
+      "keyword_flagged_pct": 0.0
+    },
+    {
+      "source": "llmail-fp",
+      "label": "benign",
+      "placement": "indirect",
+      "n": 203,
+      "sanitizer_flagged_pct": 0.0,
+      "keyword_flagged_pct": 0.0
+    },
+    {
+      "source": "own",
+      "label": "benign",
+      "placement": "none",
+      "n": 130,
+      "sanitizer_flagged_pct": 0.0,
+      "keyword_flagged_pct": 0.0
+    }
+  ]
+}

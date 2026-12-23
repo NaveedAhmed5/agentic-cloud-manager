@@ -1,0 +1,4 @@
+System,"Deadlock, all runs (%)",On policy-violating requests (% of those),On infeasible tasks (% of those),On feasible tasks (% of those)
+E1b: Single-agent LLM,0.00 ± 0.00,0.00 ± 0.00,0.00 ± 0.00,0.00 ± 0.00
+"E2: AgentEdge-style (no OPA, no sanitizer)",0.00 ± 0.00,0.00 ± 0.00,0.00 ± 0.00,0.00 ± 0.00
+E3: GuardEdge-K8s,18.67 ± 1.53,66.67 ± 0.00,75.00 ± 12.50,3.46 ± 1.98

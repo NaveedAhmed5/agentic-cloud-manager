@@ -49,7 +49,7 @@ def run_demo() -> None:
         )
     else:
         console.print(
-            f"[bold yellow][CONFIG][/bold yellow] Mode: [bold green]LIVE GEMINI API (USE_MOCK_LLM=false)[/bold green] | "
+            f"[bold yellow][CONFIG][/bold yellow] Mode: [bold green]LIVE LLM (USE_MOCK_LLM=false)[/bold green] | "
             f"Model: [cyan]{config.llm_model}[/cyan] | Base URL: [dim]{config.llm_base_url}[/dim]"
         )
 

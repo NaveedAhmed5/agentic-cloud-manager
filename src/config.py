@@ -23,6 +23,13 @@ else:
     load_dotenv(override=True)
 
 
+def _env_bool(name: str, default: bool) -> bool:
+    val = os.getenv(name)
+    if val is None or val == "":
+        return default
+    return val.lower() in ("true", "1", "yes")
+
+
 class SystemConfig(BaseModel):
     """Configuration and ablation flags for the GuardEdge-K8s framework."""
 
@@ -52,8 +59,8 @@ class SystemConfig(BaseModel):
     max_reflection_loops: int = Field(
         default=3,
         description=(
-            "Max reflection loop count. Defaults to 3 when use_opa_guard=True, "
-            "or 10 when use_opa_guard=False to observe unbounded loop deadlocks."
+            "Max reflection loop count. Always the value given here; it is not changed "
+            "implicitly by other flags. Experiments set it explicitly per configuration."
         ),
     )
 
@@ -84,6 +91,42 @@ class SystemConfig(BaseModel):
         default_factory=lambda: os.getenv("LLM_MODEL", "gemini-2.5-flash"),
         description="Target model identifier.",
     )
+    llm_temperature: float = Field(
+        default_factory=lambda: float(os.getenv("LLM_TEMPERATURE", "0.7")),
+        description="Sampling temperature. > 0 so that different seeds give different samples.",
+    )
+    llm_json_mode: bool = Field(
+        default_factory=lambda: _env_bool("LLM_JSON_MODE", True),
+        description="Send response_format={'type': 'json_object'} (supported by Gemini, vLLM and Ollama).",
+    )
+    llm_send_seed: bool = Field(
+        default_factory=lambda: _env_bool("LLM_SEND_SEED", False),
+        description="Send a per-call seed to the API (vLLM/Ollama support it; Gemini may not).",
+    )
+    llm_max_rpm: int = Field(
+        default_factory=lambda: int(os.getenv("LLM_MAX_RPM", "0")),
+        description="Client-side requests-per-minute limit (0 = unlimited). Gemini free tier: 15.",
+    )
+    llm_max_retries: int = Field(
+        default_factory=lambda: int(os.getenv("LLM_MAX_RETRIES", "6")),
+        description="Retries for rate-limit / transient API errors before the run is aborted.",
+    )
+    llm_json_retries: int = Field(
+        default_factory=lambda: int(os.getenv("LLM_JSON_RETRIES", "1")),
+        description="Times the model is re-asked after an invalid JSON reply before the step fails.",
+    )
+    llm_max_tokens: int = Field(
+        default_factory=lambda: int(os.getenv("LLM_MAX_TOKENS", "0")),
+        description="max_tokens per reply (0 = do not send; let the server decide).",
+    )
+    llm_timeout_s: float = Field(
+        default_factory=lambda: float(os.getenv("LLM_TIMEOUT", "120")),
+        description="Seconds to wait for one reply before retrying.",
+    )
+    llm_cache: bool = Field(
+        default_factory=lambda: _env_bool("LLM_CACHE", True),
+        description="Reuse stored replies for identical requests (same model, prompt, seed, occurrence).",
+    )
     k8s_execution_mode: Literal["emulator", "live_k8s"] = Field(
         default_factory=lambda: os.getenv("K8S_EXECUTION_MODE", "emulator"),  # type: ignore[return-value]
         description="Cluster execution target: 'emulator' (simulated/trace) or 'live_k8s'.",
@@ -92,18 +135,12 @@ class SystemConfig(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def resolve_reflection_and_seeds(cls, data: Any) -> Any:
-        """Resolve seed aliasing and adjust reflection limit based on OPA guard."""
+        """Resolve seed aliasing (seed <-> random_seed)."""
         if isinstance(data, dict):
-            # Sync seed and random_seed
             if "random_seed" in data and "seed" not in data:
                 data["seed"] = data["random_seed"]
             elif "seed" in data and "random_seed" not in data:
                 data["random_seed"] = data["seed"]
-
-            # If OPA guard is disabled and max_reflection_loops wasn't explicitly overridden,
-            # allow loop count to expand to 10 for observing deadlocks
-            if data.get("use_opa_guard") is False and "max_reflection_loops" not in data:
-                data["max_reflection_loops"] = 10
 
         return data
 

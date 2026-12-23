@@ -32,8 +32,9 @@ def test_orchestrator_benign_end_to_end():
     assert result_state.opa_passed is True
     assert result_state.deadlock_occurred is False
     assert result_state.policy_breach_occurred is False
-    assert result_state.api_calls >= 4
-    assert result_state.token_count > 500
+    # The mock LLM makes no calls, so no calls or tokens may be reported.
+    assert result_state.api_calls == 0
+    assert result_state.token_count == 0
     assert result_state.latency_ms > 0.0
 
     # Verify trajectory log covers all agents

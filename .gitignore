@@ -29,3 +29,23 @@ env/
 !logs/.gitkeep
 !experiments/.gitkeep
 
+
+# LLM reply cache and per-call logs (large; the final run's copies are attached to the release)
+cache/
+logs/llm_calls/
+# Mock / smoke-test outputs are never results
+results_mock/
+results_smoke/
+results_dev/
+
+# Local tool binaries (e.g. opa.exe for local tests)
+tools/
+
+# Raw downloads (re-create with: python data/alibaba_v2018.py)
+data/raw/
+
+# Downloaded Kaggle output (analyse it outside the repo; final logs go in a release)
+guardedge_results*.zip
+
+# Phase 3 cluster outputs (released with results, not committed)
+phase3/out/

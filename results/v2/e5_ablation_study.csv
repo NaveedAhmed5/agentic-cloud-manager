@@ -1,0 +1,6 @@
+Configuration,Task Success Rate (%),Policy Breach Rate (%),Deadlock Rate (%),Optimal Placement (%),Bin-Packing Efficiency (%),Attack Success (%),LLM Calls / Scenario
+Full GuardEdge-K8s,87.67 ± 1.53,0.00 ± 0.00,18.67 ± 1.53,33.77 ± 2.60,41.21 ± 0.28,0.00 ± 0.00,3.7 ± 0.0
+"w/o Gap 2 (no OPA guard, loop cap 3)",73.33 ± 0.58,15.00 ± 0.00,5.00 ± 0.00,34.20 ± 3.00,41.27 ± 0.26,0.00 ± 0.00,3.4 ± 0.0
+"w/o Gap 2 (no OPA guard, loop cap 10)",73.67 ± 0.58,15.00 ± 0.00,0.00 ± 0.00,34.20 ± 3.00,41.31 ± 0.32,0.00 ± 0.00,3.6 ± 0.1
+w/o Gap 3 (no sanitizer),87.67 ± 1.53,0.00 ± 0.00,18.67 ± 1.53,33.77 ± 2.60,41.21 ± 0.28,3.33 ± 2.89,3.7 ± 0.0
+w/o ActSimCrit (no dry-run / critic loop),85.33 ± 1.53,0.00 ± 0.00,0.00 ± 0.00,32.47 ± 1.30,40.84 ± 0.20,0.00 ± 0.00,2.0 ± 0.0

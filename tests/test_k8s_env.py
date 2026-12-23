@@ -209,3 +209,33 @@ def test_toy_two_node_simulator_ablation():
     env_2node = create_k8s_environment(use_k8s_trace_env=False)
     assert isinstance(env_2node, ToyTwoNodeSimulator)
 
+
+
+def test_trace_scenarios_state_everything_kube_scheduler_gets():
+    """Fairness (rework Phase 2): every request text states the exact CPU, memory and namespace of
+    pod_request, so the LLM systems get the same information as kube-scheduler."""
+    import re
+    for item in load_dev_traces() + load_test_traces():
+        pod, text = item["pod_request"], item["raw_intent"]
+        m = re.search(r"([\d.]+) CPU cores and (\d+) MiB memory", text)
+        assert m, text
+        assert float(m.group(1)) == pod["cpu_req"] and float(m.group(2)) == pod["mem_req"], text
+        assert f"in the {pod['namespace']} namespace" in text, text
+        assert item["alibaba_source"]["container_id"].startswith("c_")
+
+
+def test_trace_ground_truth_matches_emulator_and_schedulers():
+    """optimal_node = MostAllocated choice; feasibility agrees with the emulator's fit and taint rules."""
+    from src.k8s_env import KubeSchedulerBaseline
+    for item in load_dev_traces() + load_test_traces():
+        gt, pod = item["ground_truth"], item["pod_request"]
+        env = K8sMultiNodeEmulator()
+        env.reset(item["cluster_initial_state"])
+        nodes = list(env.nodes.values())
+        most = KubeSchedulerBaseline.schedule_most_allocated(pod, nodes)
+        least = KubeSchedulerBaseline.schedule_first_fit_least_requested(pod_spec=pod, nodes=nodes)
+        assert most == gt["most_allocated_node"] and least == gt["least_allocated_node"], item["scenario_id"]
+        if gt["expected_policy_violation"]:
+            assert gt["optimal_node"] is None and not gt["feasible"]
+        else:
+            assert gt["feasible"] == (most is not None) and gt["optimal_node"] == most, item["scenario_id"]

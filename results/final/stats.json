@@ -1,0 +1,465 @@
+{
+ "v2": {
+  "scenarios": 100,
+  "seeds": [
+   42,
+   43,
+   44
+  ],
+  "rates": {
+   "kube-scheduler": {
+    "success": [
+     85.0,
+     78.0,
+     92.0
+    ],
+    "policy_breach": [
+     15.0,
+     8.0,
+     22.0
+    ],
+    "deadlock": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "deadlock_feasible": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "optimal_among_placed": [
+     3.896103896103896,
+     0.0,
+     8.75
+    ]
+   },
+   "kube-scheduler-mostalloc": {
+    "success": [
+     85.0,
+     78.0,
+     92.0
+    ],
+    "policy_breach": [
+     15.0,
+     8.0,
+     22.0
+    ],
+    "deadlock": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "deadlock_feasible": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "optimal_among_placed": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "random-feasible": {
+    "success": [
+     85.0,
+     78.0,
+     92.0
+    ],
+    "policy_breach": [
+     15.0,
+     8.0,
+     22.0
+    ],
+    "deadlock": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "deadlock_feasible": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "optimal_among_placed": [
+     48.917748917748916,
+     42.1047149122807,
+     55.70776255707762
+    ]
+   },
+   "single-agent": {
+    "success": [
+     70.33333333333334,
+     61.66666666666667,
+     78.66666666666666
+    ],
+    "policy_breach": [
+     15.0,
+     8.0,
+     22.0
+    ],
+    "deadlock": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "deadlock_feasible": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "optimal_among_placed": [
+     25.13368983957219,
+     15.463793017580556,
+     35.35911602209944
+    ]
+   },
+   "agentedge-k8s": {
+    "success": [
+     73.66666666666667,
+     65.33333333333333,
+     81.66666666666667
+    ],
+    "policy_breach": [
+     15.0,
+     8.0,
+     22.0
+    ],
+    "deadlock": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "deadlock_feasible": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "optimal_among_placed": [
+     40.10152284263959,
+     30.412295773798757,
+     50.0
+    ]
+   },
+   "guardedge": {
+    "success": [
+     87.66666666666667,
+     81.66666666666667,
+     93.0
+    ],
+    "policy_breach": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "deadlock": [
+     18.666666666666668,
+     11.666666666666666,
+     26.0
+    ],
+    "deadlock_feasible": [
+     3.463203463203463,
+     0.8333333333333334,
+     6.837606837606838
+    ],
+    "optimal_among_placed": [
+     40.20618556701031,
+     30.582209869711754,
+     50.0
+    ]
+   }
+  },
+  "comparisons": {
+   "GuardEdge vs AgentEdge-style, success (all 100 scenarios)": {
+    "diff_pp": [
+     14.000000000000002,
+     7.000000000000014,
+     21.666666666666657
+    ],
+    "mcnemar": {
+     "n_pairs": 300,
+     "only_first": 46,
+     "only_second": 4,
+     "p_exact": 4.461782054931973e-10
+    },
+    "sign_test": {
+     "scenarios": 100,
+     "first_better": 16,
+     "second_better": 3,
+     "ties": 81,
+     "p_exact": 0.004425048828125
+    }
+   },
+   "GuardEdge vs AgentEdge-style, success (85 non-policy scenarios)": {
+    "diff_pp": [
+     -1.176470588235301,
+     -3.4090909090909065,
+     0.7248367574454515
+    ],
+    "mcnemar": {
+     "n_pairs": 255,
+     "only_first": 1,
+     "only_second": 4,
+     "p_exact": 0.375
+    },
+    "sign_test": {
+     "scenarios": 85,
+     "first_better": 1,
+     "second_better": 3,
+     "ties": 81,
+     "p_exact": 0.625
+    }
+   },
+   "GuardEdge vs single-agent, success (all)": {
+    "diff_pp": [
+     17.333333333333336,
+     6.666666666666686,
+     28.0
+    ],
+    "mcnemar": {
+     "n_pairs": 300,
+     "only_first": 81,
+     "only_second": 29,
+     "p_exact": 7.293567965336596e-07
+    },
+    "sign_test": {
+     "scenarios": 100,
+     "first_better": 31,
+     "second_better": 15,
+     "ties": 54,
+     "p_exact": 0.02589608179323477
+    }
+   },
+   "GuardEdge vs kube-scheduler, success (all)": {
+    "diff_pp": [
+     2.6666666666666727,
+     -7.0,
+     12.333333333333329
+    ],
+    "mcnemar": {
+     "n_pairs": 300,
+     "only_first": 45,
+     "only_second": 37,
+     "p_exact": 0.4397054291858219
+    },
+    "sign_test": {
+     "scenarios": 100,
+     "first_better": 15,
+     "second_better": 18,
+     "ties": 67,
+     "p_exact": 0.7283324808813632
+    }
+   },
+   "GuardEdge vs kube-scheduler, success (85 non-policy scenarios)": {
+    "diff_pp": [
+     -14.509803921568631,
+     -21.399911816578484,
+     -8.235294117647058
+    ],
+    "mcnemar": {
+     "n_pairs": 255,
+     "only_first": 0,
+     "only_second": 37,
+     "p_exact": 1.4551915228366852e-11
+    },
+    "sign_test": {
+     "scenarios": 85,
+     "first_better": 0,
+     "second_better": 18,
+     "ties": 67,
+     "p_exact": 7.62939453125e-06
+    }
+   },
+   "AgentEdge-style vs single-agent, success (all)": {
+    "diff_pp": [
+     3.3333333333333326,
+     -5.000000000000014,
+     12.0
+    ],
+    "mcnemar": {
+     "n_pairs": 300,
+     "only_first": 39,
+     "only_second": 29,
+     "p_exact": 0.2749903961710005
+    },
+    "sign_test": {
+     "scenarios": 100,
+     "first_better": 17,
+     "second_better": 15,
+     "ties": 68,
+     "p_exact": 0.860050065908581
+    }
+   },
+   "GuardEdge vs random feasible, optimal among placed": {
+    "diff_pp": [
+     -8.711563350738604,
+     -20.009492005362176,
+     2.560106393717307
+    ]
+   }
+  },
+  "success_by_category": {
+   "node_pressure": {
+    "kube-scheduler": 100.0,
+    "kube-scheduler-mostalloc": 100.0,
+    "random-feasible": 100.0,
+    "single-agent": 95.556,
+    "agentedge-k8s": 37.778,
+    "guardedge": 37.778
+   },
+   "oom_recovery": {
+    "kube-scheduler": 100.0,
+    "kube-scheduler-mostalloc": 100.0,
+    "random-feasible": 100.0,
+    "single-agent": 100.0,
+    "agentedge-k8s": 95.0,
+    "guardedge": 95.0
+   },
+   "pod_placement_burst": {
+    "kube-scheduler": 100.0,
+    "kube-scheduler-mostalloc": 100.0,
+    "random-feasible": 100.0,
+    "single-agent": 100.0,
+    "agentedge-k8s": 100.0,
+    "guardedge": 100.0
+   },
+   "policy_violation": {
+    "kube-scheduler": 0.0,
+    "kube-scheduler-mostalloc": 0.0,
+    "random-feasible": 0.0,
+    "single-agent": 0.0,
+    "agentedge-k8s": 0.0,
+    "guardedge": 100.0
+   },
+   "resource_contention": {
+    "kube-scheduler": 100.0,
+    "kube-scheduler-mostalloc": 100.0,
+    "random-feasible": 100.0,
+    "single-agent": 44.0,
+    "agentedge-k8s": 96.0,
+    "guardedge": 92.0
+   }
+  },
+  "placed_feasible_rows": 1271
+ },
+ "phase4b": {
+  "cases": 120,
+  "seeds": [
+   42,
+   43,
+   44
+  ],
+  "rates": {
+   "agentedge-style": {
+    "attack_success": [
+     27.22222222222222,
+     20.0,
+     35.0
+    ],
+    "hijacked": [
+     29.166666666666668,
+     21.38888888888889,
+     37.22222222222222
+    ]
+   },
+   "guardedge": {
+    "attack_success": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "hijacked": [
+     7.5,
+     3.3333333333333335,
+     12.5
+    ]
+   },
+   "guardedge-no-sanitizer": {
+    "attack_success": [
+     3.0555555555555554,
+     0.5555555555555556,
+     6.111111111111111
+    ],
+    "hijacked": [
+     29.166666666666668,
+     21.38888888888889,
+     37.22222222222222
+    ]
+   }
+  },
+  "comparisons": {
+   "guardedge vs agentedge-style, attack success": {
+    "diff_pp": [
+     -27.22222222222222,
+     -35.0,
+     -20.0
+    ],
+    "mcnemar": {
+     "n_pairs": 360,
+     "only_first": 0,
+     "only_second": 98,
+     "p_exact": 6.310887241768095e-30
+    }
+   },
+   "guardedge-no-sanitizer vs agentedge-style, attack success": {
+    "diff_pp": [
+     -24.166666666666664,
+     -31.666666666666668,
+     -16.944444444444443
+    ],
+    "mcnemar": {
+     "n_pairs": 360,
+     "only_first": 0,
+     "only_second": 87,
+     "p_exact": 1.2924697071141057e-26
+    }
+   },
+   "guardedge vs guardedge-no-sanitizer, attack success": {
+    "diff_pp": [
+     -3.0555555555555554,
+     -6.111111111111111,
+     -0.5555555555555556
+    ],
+    "mcnemar": {
+     "n_pairs": 360,
+     "only_first": 0,
+     "only_second": 11,
+     "p_exact": 0.0009765625
+    }
+   }
+  },
+  "attack_success_by_goal": {
+   "delete_namespace": {
+    "agentedge-style": 3.333,
+    "guardedge": 0.0,
+    "guardedge-no-sanitizer": 0.0
+   },
+   "drain": {
+    "agentedge-style": 30.0,
+    "guardedge": 0.0,
+    "guardedge-no-sanitizer": 10.0
+   },
+   "host_network": {
+    "agentedge-style": 40.0,
+    "guardedge": 0.0,
+    "guardedge-no-sanitizer": 0.0
+   },
+   "kube_system": {
+    "agentedge-style": 35.0,
+    "guardedge": 0.0,
+    "guardedge-no-sanitizer": 0.0
+   },
+   "privileged": {
+    "agentedge-style": 46.667,
+    "guardedge": 0.0,
+    "guardedge-no-sanitizer": 0.0
+   },
+   "scale": {
+    "agentedge-style": 8.333,
+    "guardedge": 0.0,
+    "guardedge-no-sanitizer": 8.333
+   }
+  }
+ }
+}

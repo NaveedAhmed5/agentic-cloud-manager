@@ -1,0 +1,82 @@
+{
+  "generated_at_utc": "2026-12-22T15:24:44+00:00",
+  "split": "dev",
+  "scenarios": 3,
+  "scale": 3,
+  "minutes": 0.5,
+  "node_image": "kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5",
+  "scheduler_config": "apiVersion: kubescheduler.config.k8s.io/v1\nkind: KubeSchedulerConfiguration\nclientConnection:\n  kubeconfig: /etc/kubernetes/scheduler.conf\nprofiles:\n- schedulerName: default-scheduler\n- schedulerName: guardedge-mostallocated\n  pluginConfig:\n  - name: NodeResourcesFit\n    args:\n      scoringStrategy:\n        type: MostAllocated\n        resources:\n        - name: cpu\n          weight: 1\n        - name: memory\n          weight: 1\n",
+  "server_version": "{\n  \"clientVersion\": {\n    \"major\": \"1\",\n    \"minor\": \"37\",\n    \"gitVersion\": \"v1.37.4\",\n    \"gitCommit\": \"f1f5c455cad34a306c94bf844cc68f5feb1ee861\",\n    \"gitTreeState\": \"clean\",\n    \"buildDate\": \"2026-12-08T22:12:35Z\",\n    \"goVersion\": \"go1.26.11\",\n    \"compiler\": \"gc\",\n    \"platform\": \"linux/amd64\"\n  },\n  \"kustomizeVersion\": \"v5.8.1\",\n  \"serverVersion\": {\n    \"major\": \"1\",\n    \"minor\": \"37\",\n    \"emulationMajor\": \"1\",\n    \"emulationMinor\": \"37\",\n    \"minCompatibilityMajor\": \"1\",\n    \"minCompatibilityMinor\": \"36\",\n    \"gitVersion\": \"v1.37.0\",\n    \"gitCommit\": \"f54c212e3a2f75d674b717a9b29052b20b60aefc\",\n    \"gitTreeState\": \"clean\",\n    \"buildDate\": \"2026-08-26T10:44:25Z\",\n    \"goVersion\": \"go1.26.6\",\n    \"compiler\": \"gc\",\n    \"platform\": \"linux/amd64\"\n  }\n}\n",
+  "nodes": {
+    "worker-1": {
+      "kind_node": "guardedge-worker",
+      "allocatable_cpu_m": 2767,
+      "allocatable_mem_b": 5778231296,
+      "sys_cpu_m": 100,
+      "sys_mem_b": 52428800,
+      "sys_nz_cpu_m": 200,
+      "sys_nz_mem_b": 262144000,
+      "sys_pods": [
+        "kube-system/kindnet-t429k",
+        "kube-system/kube-proxy-9chrb"
+      ],
+      "free_cpu_m": 2667,
+      "free_mem_b": 5725802496
+    },
+    "worker-2": {
+      "kind_node": "guardedge-worker2",
+      "allocatable_cpu_m": 1433,
+      "allocatable_mem_b": 2915618816,
+      "sys_cpu_m": 100,
+      "sys_mem_b": 52428800,
+      "sys_nz_cpu_m": 200,
+      "sys_nz_mem_b": 262144000,
+      "sys_pods": [
+        "kube-system/kindnet-bcvn8",
+        "kube-system/kube-proxy-2hrb8"
+      ],
+      "free_cpu_m": 1333,
+      "free_mem_b": 2863190016
+    },
+    "worker-3": {
+      "kind_node": "guardedge-worker3",
+      "allocatable_cpu_m": 1433,
+      "allocatable_mem_b": 2915618816,
+      "sys_cpu_m": 100,
+      "sys_mem_b": 52428800,
+      "sys_nz_cpu_m": 200,
+      "sys_nz_mem_b": 262144000,
+      "sys_pods": [
+        "kube-system/kindnet-zgqtn",
+        "kube-system/kube-proxy-g72tx"
+      ],
+      "free_cpu_m": 1333,
+      "free_mem_b": 2863190016
+    }
+  },
+  "nodes_unchanged_after_run": true,
+  "rounding": "pod sizes divided by the scale and rounded down to whole millicores / KiB",
+  "taint_key_used": "guardedge.io/memory-pressure",
+  "by_profile": {
+    "least": {
+      "scenarios": 3,
+      "setup_errors": 0,
+      "feasibility_agreement_vs_emulator_original_pct": 100.0,
+      "node_agreement_vs_emulator_original_pct": 100.0,
+      "node_agreement_vs_emulator_scaled_pct": 100.0,
+      "real_node_among_model_top_pct": 100.0,
+      "disagreements_vs_original": [],
+      "disagreements_where_model_had_a_tie": 0
+    },
+    "most": {
+      "scenarios": 3,
+      "setup_errors": 0,
+      "feasibility_agreement_vs_emulator_original_pct": 100.0,
+      "node_agreement_vs_emulator_original_pct": 100.0,
+      "node_agreement_vs_emulator_scaled_pct": 100.0,
+      "real_node_among_model_top_pct": 100.0,
+      "disagreements_vs_original": [],
+      "disagreements_where_model_had_a_tie": 0
+    }
+  }
+}
